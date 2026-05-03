@@ -2,43 +2,164 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   KATHMANDU MIDNIGHT — design tokens
+   ============================================================ */
 @layer base {
   :root {
-    --background: 217 35% 16%;
-    --foreground: 0 0% 96%;
-    --card: 217 32% 20%;
-    --card-foreground: 0 0% 96%;
-    --popover: 217 32% 20%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 41 41% 58%;
-    --primary-foreground: 217 35% 12%;
-    --secondary: 217 25% 24%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 217 25% 24%;
-    --muted-foreground: 217 10% 70%;
-    --accent: 41 41% 58%;
-    --accent-foreground: 217 35% 12%;
+    /* Tailwind/shadcn HSL mappings */
+    --background: 220 47% 8%;        /* #0B1120 */
+    --foreground: 220 14% 96%;       /* #F3F4F6 */
+    --card: 220 39% 11%;             /* #111827 */
+    --card-foreground: 220 14% 96%;
+    --popover: 220 39% 11%;
+    --popover-foreground: 220 14% 96%;
+    --primary: 43 60% 47%;           /* #BF9B30 */
+    --primary-foreground: 220 47% 8%;
+    --secondary: 220 39% 14%;
+    --secondary-foreground: 220 14% 96%;
+    --muted: 220 30% 18%;
+    --muted-foreground: 215 20% 65%; /* #94A3B8 */
+    --accent: 43 60% 47%;            /* #BF9B30 */
+    --accent-foreground: 220 47% 8%;
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 217 25% 28%;
-    --input: 217 25% 28%;
-    --ring: 41 41% 58%;
-    --radius: 0.25rem;
+    --border: 43 60% 47% / 0.22;     /* gold @ 22% */
+    --input: 220 30% 18%;
+    --ring: 43 60% 47%;
+    --radius: 0.375rem;
+
+    /* Direct CSS vars */
+    --km-base: #0B1120;
+    --km-card: #111827;
+    --km-deep: #080D18;
+    --km-elev: #1a2435;
+    --km-gold: #BF9B30;
+    --km-gold-light: #FCD34D;
+    --km-text: #F3F4F6;
+    --km-text-secondary: #CBD5E1;
+    --km-text-muted: #94A3B8;
+    --km-border: rgba(191, 155, 48, 0.22);
+    --km-border-strong: rgba(191, 155, 48, 0.45);
   }
-  html, body { background: #1a2942; color: #f4f4f5; }
-  body { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; }
+
+  html, body {
+    background: var(--km-base);
+    color: var(--km-text);
+  }
+  body {
+    font-family: var(--font-sans), 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
+  }
+  ::selection { background: rgba(191,155,48,0.35); color: #fff; }
 }
 
+/* ============================================================
+   Utilities
+   ============================================================ */
 @layer utilities {
-  .font-serif { font-family: var(--font-serif), Georgia, 'Times New Roman', serif; }
-  .font-sans { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; }
-  .text-gold { color: #C9A961; }
-  .bg-gold { background-color: #C9A961; }
-  .border-gold { border-color: #C9A961; }
-  .bg-navy { background-color: #1a2942; }
-  .bg-navy-card { background-color: #243a5e; }
-  .bg-navy-deep { background-color: #142035; }
-  .border-navy { border-color: #2d4267; }
+  .font-serif {
+    font-family: var(--font-serif), 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-feature-settings: "lnum" 1;
+  }
+  .font-sans  { font-family: var(--font-sans), 'Inter', ui-sans-serif, system-ui, sans-serif; }
+
+  /* Surfaces */
+  .bg-navy        { background-color: var(--km-base); }
+  .bg-navy-card   { background-color: var(--km-card); }
+  .bg-navy-deep   { background-color: var(--km-deep); }
+  .bg-navy-elev   { background-color: var(--km-elev); }
+  .bg-base        { background-color: var(--km-base); }
+  .bg-card-km     { background-color: var(--km-card); }
+
+  /* Text */
+  .text-gold       { color: var(--km-gold); }
+  .text-gold-light { color: var(--km-gold-light); }
+  .text-secondary  { color: var(--km-text-secondary); }
+  .text-muted-km   { color: var(--km-text-muted); }
+
+  /* Backgrounds */
+  .bg-gold       { background-color: var(--km-gold); }
+  .bg-gold-light { background-color: var(--km-gold-light); }
+
+  /* Borders */
+  .border-gold        { border-color: var(--km-gold); }
+  .border-gold-soft   { border-color: var(--km-border); }
+  .border-gold-strong { border-color: var(--km-border-strong); }
+  .divide-gold-soft > * + * { border-color: var(--km-border); }
+  .ring-gold-soft     { --tw-ring-color: var(--km-border); }
+
+  /* Editorial type helpers */
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--km-gold);
+  }
+  .nav-label {
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .display-title {
+    font-family: var(--font-serif), 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  /* Card hover */
+  .card-km {
+    background-color: var(--km-card);
+    border: 1px solid var(--km-border);
+    transition: transform 240ms cubic-bezier(0.2,0.7,0.2,1),
+                border-color 240ms ease,
+                box-shadow 240ms ease;
+  }
+  .card-km:hover {
+    transform: translateY(-3px);
+    border-color: var(--km-border-strong);
+    box-shadow: 0 18px 40px -22px rgba(0,0,0,0.7),
+                0 0 0 1px rgba(191,155,48,0.15) inset;
+  }
+  .card-img-zoom { transition: transform 600ms cubic-bezier(0.2,0.7,0.2,1), filter 400ms ease; }
+  .card-km:hover .card-img-zoom { transform: scale(1.04); filter: brightness(0.92); }
+
+  /* Buttons */
+  .btn-gold {
+    background-color: var(--km-gold);
+    color: var(--km-base);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background-color 200ms ease, transform 200ms ease;
+  }
+  .btn-gold:hover { background-color: #a8881f; }
+
+  .btn-ghost-gold {
+    background-color: transparent;
+    color: var(--km-gold);
+    border: 1px solid var(--km-gold);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .btn-ghost-gold:hover {
+    background-color: rgba(191,155,48,0.10);
+    color: var(--km-gold-light);
+  }
+
+  /* Gold divider with center ornament */
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--km-border-strong), transparent);
+  }
+
+  /* Line clamps */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;

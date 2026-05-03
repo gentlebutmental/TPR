@@ -51,7 +51,7 @@ export default function FacebookPage() {
         </section>
 
         {/* Latest from Facebook */}
-        <h2 className="mb-6 mt-12 border-b border-[#2d4267] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
+        <h2 className="mb-6 mt-12 border-b border-[rgba(191,155,48,0.22)] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
           Latest from Facebook
         </h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -61,13 +61,13 @@ export default function FacebookPage() {
         </div>
 
         {/* Facebook Video Highlights */}
-        <h2 className="mb-6 mt-16 border-b border-[#2d4267] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
+        <h2 className="mb-6 mt-16 border-b border-[rgba(191,155,48,0.22)] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
           Facebook Video Highlights
         </h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {facebookVideos.map((v) => (
-            <div key={v.id} className="group cursor-pointer bg-navy-card transition-colors hover:bg-[#2a4368]">
-              <div className="relative aspect-video overflow-hidden bg-[#142035]">
+            <div key={v.id} className="group cursor-pointer bg-navy-card transition-colors hover:bg-[#1a2435]">
+              <div className="relative aspect-video overflow-hidden bg-[#080D18]">
                 <img src={v.image} alt={v.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                   <PlayCircle className="h-12 w-12 text-white" strokeWidth={1.2} />
@@ -77,7 +77,7 @@ export default function FacebookPage() {
                 </div>
               </div>
               <div className="p-4">
-                <p className="font-serif text-base font-semibold leading-snug text-zinc-50 group-hover:text-[#C9A961]">
+                <p className="font-serif text-base font-semibold leading-snug text-zinc-50 group-hover:text-[#BF9B30]">
                   {v.title}
                 </p>
                 <p className="mt-1 text-[11px] text-zinc-400">{v.views} views</p>
@@ -87,16 +87,16 @@ export default function FacebookPage() {
         </div>
 
         {/* Most Shared */}
-        <h2 className="mb-6 mt-16 border-b border-[#2d4267] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
+        <h2 className="mb-6 mt-16 border-b border-[rgba(191,155,48,0.22)] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
           Most Shared on Facebook
         </h2>
-        <ol className="divide-y divide-[#2d4267] bg-navy-card">
+        <ol className="divide-y divide-[rgba(191,155,48,0.22)] bg-navy-card">
           {mostShared.map((p, i) => (
             <li key={p.id} className="grid grid-cols-[auto_auto_1fr_auto] items-center gap-4 p-4">
-              <div className="font-serif text-3xl font-bold text-[#C9A961]">
+              <div className="font-serif text-3xl font-bold text-[#BF9B30]">
                 {String(i + 1).padStart(2, "0")}
               </div>
-              <div className="relative h-16 w-24 flex-shrink-0 overflow-hidden bg-[#142035]">
+              <div className="relative h-16 w-24 flex-shrink-0 overflow-hidden bg-[#080D18]">
                 <img src={p.image} alt={p.title} className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0">
@@ -106,23 +106,23 @@ export default function FacebookPage() {
                 <div className="mt-1 text-[11px] text-zinc-400">{p.timeAgo}</div>
               </div>
               <div className="hidden gap-4 text-xs text-zinc-300 md:flex">
-                <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5 text-[#C9A961]" />{formatNum(p.likes)}</span>
-                <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5 text-[#C9A961]" />{formatNum(p.comments)}</span>
-                <span className="flex items-center gap-1"><Share2 className="h-3.5 w-3.5 text-[#C9A961]" />{formatNum(p.shares)}</span>
+                <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5 text-[#BF9B30]" />{formatNum(p.likes)}</span>
+                <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5 text-[#BF9B30]" />{formatNum(p.comments)}</span>
+                <span className="flex items-center gap-1"><Share2 className="h-3.5 w-3.5 text-[#BF9B30]" />{formatNum(p.shares)}</span>
               </div>
             </li>
           ))}
         </ol>
 
         {/* Community Reactions */}
-        <h2 className="mb-6 mt-16 border-b border-[#2d4267] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
+        <h2 className="mb-6 mt-16 border-b border-[rgba(191,155,48,0.22)] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
           Community Reactions
         </h2>
         <div className="grid gap-6 md:grid-cols-3">
           {communityReactions.map((c) => (
             <div key={c.id} className="bg-navy-card p-6">
               <p className="font-serif text-lg italic leading-snug text-zinc-100">“{c.text}”</p>
-              <div className="mt-3 text-xs font-medium uppercase tracking-[0.18em] text-[#C9A961]">
+              <div className="mt-3 text-xs font-medium uppercase tracking-[0.18em] text-[#BF9B30]">
                 — {c.name}, {c.location}
               </div>
             </div>

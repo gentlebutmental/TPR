@@ -46,7 +46,7 @@ export default function ArticleDetailPage({ params }) {
       <article className="mx-auto max-w-4xl px-4 py-12">
         <Link
           href="/articles"
-          className="mb-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-300 hover:text-[#C9A961]"
+          className="mb-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-300 hover:text-[#BF9B30]"
         >
           <ArrowLeft className="h-3 w-3" /> Back to articles
         </Link>
@@ -55,7 +55,7 @@ export default function ArticleDetailPage({ params }) {
           {category && (
             <Link
               href={`/category/${category.slug}`}
-              className="inline-block bg-[#C9A961] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1a2942]"
+              className="inline-block bg-[#BF9B30] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0B1120]"
             >
               {category.name}
             </Link>
@@ -74,7 +74,7 @@ export default function ArticleDetailPage({ params }) {
           <span>{article.readTime}</span>
         </div>
 
-        <div className="mt-8 aspect-[16/9] w-full overflow-hidden bg-[#142035]">
+        <div className="mt-8 aspect-[16/9] w-full overflow-hidden bg-[#080D18]">
           <img
             src={article.image}
             alt={article.title}
@@ -93,17 +93,17 @@ export default function ArticleDetailPage({ params }) {
         </div>
 
         {/* Share */}
-        <div className="mt-12 flex items-center gap-3 border-y border-[#2d4267] py-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#C9A961]">
+        <div className="mt-12 flex items-center gap-3 border-y border-[rgba(191,155,48,0.22)] py-5">
+          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#BF9B30]">
             Share
           </span>
           <a href={site.facebookUrl} className="flex items-center gap-1.5 bg-[#1877F2] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1466d3]">
             <Facebook className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} /> Facebook
           </a>
-          <a href={site.twitterUrl} className="flex items-center gap-1.5 bg-navy-card px-3 py-2 text-xs font-semibold text-zinc-100 hover:bg-[#2a4368]">
+          <a href={site.twitterUrl} className="flex items-center gap-1.5 bg-navy-card px-3 py-2 text-xs font-semibold text-zinc-100 hover:bg-[#1a2435]">
             <Twitter className="h-3.5 w-3.5" /> X
           </a>
-          <button className="flex items-center gap-1.5 bg-navy-card px-3 py-2 text-xs font-semibold text-zinc-100 hover:bg-[#2a4368]">
+          <button className="flex items-center gap-1.5 bg-navy-card px-3 py-2 text-xs font-semibold text-zinc-100 hover:bg-[#1a2435]">
             <Share2 className="h-3.5 w-3.5" /> Copy link
           </button>
         </div>
@@ -111,7 +111,7 @@ export default function ArticleDetailPage({ params }) {
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12">
-          <h2 className="mb-6 border-b border-[#2d4267] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
+          <h2 className="mb-6 border-b border-[rgba(191,155,48,0.22)] pb-3 font-serif text-2xl font-bold text-zinc-50 md:text-3xl">
             More in {category?.name}
           </h2>
           <div className="grid gap-6 md:grid-cols-3">

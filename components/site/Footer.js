@@ -4,25 +4,26 @@ import { site, footerLinks } from "@/lib/siteData";
 
 export default function Footer() {
   return (
-    <footer className="mt-20 bg-navy-deep">
-      <div className="mx-auto max-w-7xl px-4 py-14">
-        <div className="grid gap-10 md:grid-cols-4">
+    <footer className="mt-24 bg-navy-deep">
+      <div className="gold-rule" />
+      <div className="mx-auto max-w-7xl px-6 py-16">
+        <div className="grid gap-12 md:grid-cols-4">
           <div>
-            <h3 className="font-serif text-2xl font-bold text-zinc-50">{site.name}</h3>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-zinc-400">
+            <h3 className="display-title text-2xl uppercase text-[#F3F4F6]">{site.name}</h3>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-secondary">
               {site.description}
             </p>
-            <div className="mt-5 flex gap-3">
-              <a href={site.facebookUrl} aria-label="Facebook" className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+            <div className="mt-6 flex gap-2.5">
+              <a href={site.facebookUrl} aria-label="Facebook" className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
                 <Facebook className="h-4 w-4" />
               </a>
-              <a href={site.twitterUrl} aria-label="Twitter" className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+              <a href={site.twitterUrl} aria-label="Twitter" className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
                 <Twitter className="h-4 w-4" />
               </a>
-              <a href={site.youtubeUrl} aria-label="YouTube" className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+              <a href={site.youtubeUrl} aria-label="YouTube" className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
                 <Youtube className="h-4 w-4" />
               </a>
-              <a href={site.instagramUrl} aria-label="Instagram" className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+              <a href={site.instagramUrl} aria-label="Instagram" className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
                 <Instagram className="h-4 w-4" />
               </a>
             </div>
@@ -30,13 +31,11 @@ export default function Footer() {
 
           {Object.entries(footerLinks).map(([heading, links]) => (
             <div key={heading}>
-              <h4 className="mb-4 font-serif text-xl font-semibold text-zinc-50">
-                {heading}
-              </h4>
-              <ul className="space-y-2 text-sm text-zinc-400">
+              <h4 className="eyebrow mb-5">{heading}</h4>
+              <ul className="space-y-3 text-sm text-secondary">
                 {links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="hover:text-[#C9A961]">
+                    <Link href={l.href} className="transition-colors hover:text-gold">
                       {l.label}
                     </Link>
                   </li>
@@ -46,27 +45,27 @@ export default function Footer() {
           ))}
 
           <div>
-            <h4 className="mb-4 font-serif text-xl font-semibold text-zinc-50">Contact Us</h4>
-            <ul className="space-y-3 text-sm text-zinc-400">
-              <li className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-[#C9A961]" />
+            <h4 className="eyebrow mb-5">Contact Us</h4>
+            <ul className="space-y-3 text-sm text-secondary">
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 text-gold" />
                 <span>{site.phone}</span>
               </li>
-              <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#C9A961]" />
+              <li className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 text-gold" />
                 <span>{site.email}</span>
               </li>
-              <li className="flex items-center gap-2">
-                <Globe className="h-4 w-4 text-[#C9A961]" />
+              <li className="flex items-center gap-2.5">
+                <Globe className="h-4 w-4 text-gold" />
                 <span>{site.address}</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[#2d4267] pt-6 text-xs text-zinc-500 md:flex-row md:items-center">
-          <div>Copyright © {new Date().getFullYear()} — {site.name}</div>
-          <div className="text-[10px] uppercase tracking-[0.3em]">
+        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-gold-soft pt-6 text-xs text-muted-km md:flex-row md:items-center">
+          <div>Copyright © {new Date().getFullYear()} — {site.name}. All rights reserved.</div>
+          <div className="text-[10px] uppercase tracking-[0.32em] text-gold">
             Video Library — Facebook now, YouTube support later.
           </div>
         </div>

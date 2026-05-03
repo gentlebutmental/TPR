@@ -14,7 +14,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-navy">
       <Header />
       <main className="mx-auto max-w-4xl px-4 py-12">
-        <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#C9A961]">
+        <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#BF9B30]">
           The Influencer
         </div>
         <h1 className="font-serif text-4xl font-bold text-zinc-50 md:text-5xl">
@@ -28,15 +28,15 @@ export default function AboutPage() {
           <div className="md:col-span-1">
             <div className="aspect-square w-full bg-navy-card" />
             <h3 className="mt-4 font-serif text-2xl font-bold text-zinc-50">{site.founder}</h3>
-            <p className="text-sm text-[#C9A961]">Editor-in-chief / Founder</p>
+            <p className="text-sm text-[#BF9B30]">Editor-in-chief / Founder</p>
             <div className="mt-3 flex gap-2">
-              <a href={site.facebookUrl} className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+              <a href={site.facebookUrl} className="rounded-full border border-[rgba(191,155,48,0.22)] p-2 text-zinc-300 hover:border-[#BF9B30] hover:text-[#BF9B30]">
                 <Facebook className="h-4 w-4" />
               </a>
-              <a href={site.twitterUrl} className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+              <a href={site.twitterUrl} className="rounded-full border border-[rgba(191,155,48,0.22)] p-2 text-zinc-300 hover:border-[#BF9B30] hover:text-[#BF9B30]">
                 <Twitter className="h-4 w-4" />
               </a>
-              <a href={site.youtubeUrl} className="rounded-full border border-[#2d4267] p-2 text-zinc-300 hover:border-[#C9A961] hover:text-[#C9A961]">
+              <a href={site.youtubeUrl} className="rounded-full border border-[rgba(191,155,48,0.22)] p-2 text-zinc-300 hover:border-[#BF9B30] hover:text-[#BF9B30]">
                 <Youtube className="h-4 w-4" />
               </a>
             </div>

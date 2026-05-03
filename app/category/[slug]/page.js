@@ -32,7 +32,7 @@ export default function CategoryPage({ params }) {
       <Header />
       <main className="mx-auto max-w-7xl px-4 py-12">
         <div className="mb-10">
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#C9A961]">
+          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#BF9B30]">
             Category
           </div>
           <h1 className="font-serif text-4xl font-bold text-zinc-50 md:text-5xl">
@@ -44,7 +44,7 @@ export default function CategoryPage({ params }) {
         </div>
 
         <div className="mb-10 flex flex-wrap gap-2">
-          <Link href="/articles" className="bg-navy-card px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-zinc-200 hover:bg-[#2a4368]">
+          <Link href="/articles" className="bg-navy-card px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-zinc-200 hover:bg-[#1a2435]">
             All
           </Link>
           {categories.map((c) => (
@@ -53,8 +53,8 @@ export default function CategoryPage({ params }) {
               href={`/category/${c.slug}`}
               className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] ${
                 c.slug === category.slug
-                  ? "bg-[#C9A961] text-[#1a2942]"
-                  : "bg-navy-card text-zinc-200 hover:bg-[#2a4368]"
+                  ? "bg-[#BF9B30] text-[#0B1120]"
+                  : "bg-navy-card text-zinc-200 hover:bg-[#1a2435]"
               }`}
             >
               {c.name}
