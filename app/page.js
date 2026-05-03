@@ -57,7 +57,7 @@ export default function HomePage() {
             href={`/articles/${featured.slug}`}
             className="group relative block overflow-hidden border border-gold-soft"
           >
-            <div className="aspect-[16/8] w-full overflow-hidden bg-navy-deep">
+            <div className="aspect-[4/3] w-full overflow-hidden bg-navy-deep sm:aspect-[16/9] md:aspect-[16/8]">
               <img
                 src={featured.image}
                 alt={featured.title}
@@ -65,25 +65,25 @@ export default function HomePage() {
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120] via-[#0B1120]/70 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12">
-              <div className="mb-4 inline-flex items-center gap-2 border border-gold-soft bg-[#0B1120]/70 px-3 py-1 backdrop-blur">
+            <div className="absolute bottom-0 left-0 right-0 p-5 md:p-12">
+              <div className="mb-3 inline-flex items-center gap-2 border border-gold-soft bg-[#0B1120]/70 px-3 py-1 backdrop-blur md:mb-4">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.32em] text-gold">
                   {featuredCatName}
                 </span>
               </div>
-              <h2 className="max-w-3xl font-serif text-3xl font-bold leading-[1.05] text-[#F3F4F6] md:text-5xl lg:text-[56px]">
+              <h2 className="max-w-3xl font-serif text-2xl font-bold leading-[1.1] text-[#F3F4F6] sm:text-3xl md:text-5xl lg:text-[56px]">
                 {featured.title}
               </h2>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-secondary md:text-base">
+              <p className="mt-3 line-clamp-3 max-w-2xl text-sm leading-relaxed text-secondary md:mt-4 md:line-clamp-none md:text-base">
                 {featured.excerpt}
               </p>
-              <div className="mt-5 flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-gold">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-gold md:mt-5 md:text-[11px]">
                 <span>{featured.author}</span>
                 <span className="text-[rgba(191,155,48,0.45)]">•</span>
                 <span className="text-secondary">{featured.date}</span>
-                <span className="text-[rgba(191,155,48,0.45)]">•</span>
-                <span className="text-secondary">{featured.readTime}</span>
+                <span className="hidden text-[rgba(191,155,48,0.45)] sm:inline">•</span>
+                <span className="hidden text-secondary sm:inline">{featured.readTime}</span>
               </div>
             </div>
           </Link>

@@ -46,29 +46,30 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-navy text-zinc-100">
       {/* Admin top bar */}
-      <div className="border-b border-[rgba(191,155,48,0.22)] bg-navy-deep">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-300 hover:text-[#BF9B30]">
-              <ArrowLeft className="h-3 w-3" /> Back to site
+      <div className="border-b border-gold-soft bg-navy-deep">
+        <div className="mx-auto flex max-w-[1500px] flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6 md:py-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            <Link href="/" className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.2em] text-secondary hover:text-gold md:text-xs">
+              <ArrowLeft className="h-3 w-3" /> Back
             </Link>
-            <span className="h-5 w-px bg-[rgba(191,155,48,0.22)]" />
-            <h1 className="font-serif text-xl font-bold text-zinc-50">
-              Admin Mockup — {site.name}
+            <span className="h-5 w-px bg-gold-soft" />
+            <h1 className="font-serif text-base font-bold text-[#F3F4F6] md:text-xl">
+              Admin Mockup
             </h1>
           </div>
-          <div className="flex items-center gap-3 text-xs">
-            <span className="rounded-full bg-[#BF9B30]/20 px-3 py-1 font-bold text-[#BF9B30]">
-              VISUAL PROTOTYPE — NO DATA SAVED
+          <div className="flex items-center text-xs">
+            <span className="border border-gold-soft bg-[#BF9B30]/10 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-gold md:text-[10px]">
+              Visual Prototype — No Data Saved
             </span>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1500px] gap-6 px-6 py-8">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-6 px-4 py-6 md:flex-row md:px-6 md:py-8">
         {/* Sidebar */}
-        <aside className="w-64 flex-shrink-0">
-          <nav className="space-y-1">
+        <aside className="w-full flex-shrink-0 md:w-64">
+          {/* Mobile: horizontal scroll tabs / Desktop: vertical */}
+          <nav className="flex gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:space-y-1 md:overflow-visible md:pb-0">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -76,7 +77,7 @@ export default function AdminPage() {
                 <button
                   key={t.id}
                   onClick={() => setTab(t.id)}
-                  className={`relative flex w-full items-center gap-3 border border-gold-soft px-4 py-3 text-left text-sm font-medium transition-colors ${
+                  className={`relative flex flex-shrink-0 items-center gap-2 whitespace-nowrap border border-gold-soft px-4 py-3 text-left text-xs font-medium transition-colors md:w-full md:text-sm ${
                     active
                       ? "bg-navy-card text-gold"
                       : "bg-navy-card/40 text-secondary hover:text-gold"
@@ -190,8 +191,8 @@ function ArticlesManager() {
         </button>
       </div>
 
-      <div className="mt-6 overflow-hidden bg-navy-card">
-        <table className="w-full text-sm">
+      <div className="mt-6 overflow-x-auto bg-navy-card">
+        <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-[rgba(191,155,48,0.22)] text-left text-[10px] uppercase tracking-[0.2em] text-[#BF9B30]">
               <th className="px-4 py-3">Title</th>
