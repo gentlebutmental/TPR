@@ -26,19 +26,29 @@ export default function AboutPage() {
 
         <div className="mt-12 grid gap-10 md:grid-cols-3">
           <div className="md:col-span-1">
-            <div className="aspect-square w-full bg-navy-card" />
-            <h3 className="mt-4 font-serif text-2xl font-bold text-zinc-50">{site.founder}</h3>
-            <p className="text-sm text-[#BF9B30]">Editor-in-chief / Founder</p>
-            <div className="mt-3 flex gap-2">
-              <a href={site.facebookUrl} className="rounded-full border border-[rgba(191,155,48,0.22)] p-2 text-zinc-300 hover:border-[#BF9B30] hover:text-[#BF9B30]">
-                <Facebook className="h-4 w-4" />
-              </a>
-              <a href={site.twitterUrl} className="rounded-full border border-[rgba(191,155,48,0.22)] p-2 text-zinc-300 hover:border-[#BF9B30] hover:text-[#BF9B30]">
-                <Twitter className="h-4 w-4" />
-              </a>
-              <a href={site.youtubeUrl} className="rounded-full border border-[rgba(191,155,48,0.22)] p-2 text-zinc-300 hover:border-[#BF9B30] hover:text-[#BF9B30]">
-                <Youtube className="h-4 w-4" />
-              </a>
+            <div className="overflow-hidden border border-gold-soft bg-navy-card">
+              <div className="aspect-square w-full overflow-hidden bg-navy-deep">
+                <img
+                  src={site.founderImage}
+                  alt={site.founder}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="p-4">
+                <h3 className="font-serif text-2xl font-bold text-[#F3F4F6]">{site.founder}</h3>
+                <p className="text-sm uppercase tracking-[0.22em] text-gold">Editor-in-chief / Founder</p>
+                <div className="mt-4 flex gap-2">
+                  <a href={site.facebookUrl} className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
+                    <Facebook className="h-4 w-4" />
+                  </a>
+                  <a href={site.twitterUrl} className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
+                    <Twitter className="h-4 w-4" />
+                  </a>
+                  <a href={site.youtubeUrl} className="rounded-sm border border-gold-soft p-2 text-secondary transition-colors hover:border-gold hover:text-gold">
+                    <Youtube className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 

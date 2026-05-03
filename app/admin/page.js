@@ -410,7 +410,7 @@ function DraftForm() {
             </select>
           </Field>
           <Field label="Author">
-            <input type="text" placeholder="Bishal Adhikari" className="w-full bg-navy-deep px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#BF9B30]" />
+            <input type="text" placeholder="Ramesh K. Bista" className="w-full bg-navy-deep px-4 py-3 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#BF9B30]" />
           </Field>
         </div>
         <Field label="Excerpt">
