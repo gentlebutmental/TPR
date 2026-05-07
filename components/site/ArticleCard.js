@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCategory } from "@/lib/categories";
 import { getTranslation } from "@/lib/articles";
 import { langPath } from "@/lib/seo";
+import FormattedDate from "@/components/site/FormattedDate";
 
 export default function ArticleCard({ article, lang = "ne", size = "md" }) {
   const t = getTranslation(article, lang);
@@ -13,10 +14,7 @@ export default function ArticleCard({ article, lang = "ne", size = "md" }) {
   const href = langPath(lang, `articles/${t.slug}`);
   const catName = cat?.labels[lang] || article.category;
 
-  const dateStr = new Date(article.publishedAt).toLocaleDateString(
-    lang === "ne" ? "ne-NP" : "en-US",
-    { year: "numeric", month: "short", day: "numeric" }
-  );
+  const dateOpts = { year: "numeric", month: "short", day: "numeric" };
 
   if (isSm) {
     return (
@@ -27,7 +25,9 @@ export default function ArticleCard({ article, lang = "ne", size = "md" }) {
         <div className="min-w-0 flex-1">
           <div className="eyebrow mb-1">{catName}</div>
           <h3 className="font-serif text-base font-semibold leading-snug text-[#F3F4F6] group-hover:text-gold-light">{t.title}</h3>
-          <div className="mt-1 text-[11px] text-muted-km">{dateStr}</div>
+          <div className="mt-1 text-[11px] text-muted-km">
+            <FormattedDate date={article.publishedAt} lang={lang} options={dateOpts} />
+          </div>
         </div>
       </Link>
     );
@@ -46,7 +46,7 @@ export default function ArticleCard({ article, lang = "ne", size = "md" }) {
         </h3>
         <p className="line-clamp-3 text-sm leading-relaxed text-secondary">{t.excerpt}</p>
         <div className="mt-auto flex items-center gap-2 pt-2 text-[11px] text-muted-km">
-          <span>{dateStr}</span>
+          <FormattedDate date={article.publishedAt} lang={lang} options={dateOpts} />
           <span className="text-[rgba(191,155,48,0.4)]">•</span>
           <span>{article.author}</span>
         </div>
