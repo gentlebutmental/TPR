@@ -1,5 +1,4 @@
 import { LANGUAGES } from "@/lib/siteConfig";
-import { CATEGORIES } from "@/lib/categories";
 import { ARTICLES, hasTranslation, getTranslation } from "@/lib/articles";
 import { absoluteUrl, langPath } from "@/lib/seo";
 
@@ -7,7 +6,9 @@ export default function sitemap() {
   const entries = [];
   const now = new Date().toISOString();
 
-  const staticPaths = ["", "national", "international", "sports", "contact", "about"];
+  // Static pages we publish per language. Editor's Desk is a published page;
+  // generic /about no longer exists.
+  const staticPaths = ["", "national", "international", "sports", "contact", "editors-desk"];
 
   // Root redirect: list the default Nepali home as well.
   entries.push({
@@ -27,7 +28,7 @@ export default function sitemap() {
       });
     }
 
-    // Article pages (only published in this language)
+    // Article pages — only published in this language.
     for (const a of ARTICLES) {
       if (!hasTranslation(a, lang)) continue;
       const t = getTranslation(a, lang);

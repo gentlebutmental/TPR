@@ -1,0 +1,283 @@
+# The Political Review (TPR News) — Foundation PRD
+
+> Living document. Last updated after Slice 0 (Bilingual + SEO + Facebook-first foundation) and the Editor's Desk refactor.
+
+---
+
+## 1. Product Definition
+
+The Political Review (TPR News) is a **mobile-first, bilingual (Nepali / English) Nepali news publishing system** for a Facebook-first media / influencer brand.
+
+It is not a generic blog. It is not a SaaS dashboard. It is a serious, premium, dark-editorial political publication built on the assumption that most of its audience comes in from Facebook on mobile, and that long-term value is captured on the publication's own website.
+
+**Editor / creator:** Ramesh K. Bista — framed as the public, accountable editor and founder of the publication.
+
+---
+
+## 2. MVP Product Loop
+
+```
+Admin creates a bilingual article
+        │
+        ▼
+Article appears on the public website (NE + EN routes)
+        │
+        ▼
+SEO + Open Graph metadata are generated per language
+        │
+        ▼
+Editor prepares Nepali + English Facebook captions
+        │
+        ▼
+Article is shared manually on Facebook (no API yet)
+        │
+        ▼
+Facebook audience clicks through to the owned website
+        │
+        ▼
+Sponsor / banner placements layered on later (out of scope for Slice 0)
+```
+
+The system is intentionally Facebook-first today and **YouTube-second**. A "Video Library — Facebook now, YouTube support later" placeholder is already in the footer.
+
+---
+
+## 3. Slice 0 Architecture Decisions
+
+### 3.1 Real language-aware routes (not a JS toggle)
+
+- Every public route lives under `/[lang]/...`.
+- Default language is **Nepali** (`ne`). The root path `/` server-redirects to `/ne`.
+- A client-only language toggle that rewrites text on the same URL was explicitly rejected. Search engines must see two distinct, crawlable URLs per piece of content.
+
+### 3.2 Bilingual article translation model
+
+```js
+article = {
+  id, category, status, isFeatured, isBreaking,
+  publishedAt, updatedAt, author, heroImage, tags,
+  translations: {
+    ne: { title, slug, excerpt, body, imageAlt,
+          seoTitle, seoDescription,
+          facebookCaption, facebookHook, facebookHashtags,
+          publishStatus },        // 'published' | 'draft' | 'missing'
+    en: { ...same shape, or publishStatus: 'missing' }
+  }
+}
+```
+
+- Slugs differ across languages.
+- SEO and Facebook fields are per language (translations, not direct copies).
+- An article may be NE-published and EN-missing (or vice versa). Missing translations are **not** surfaced as alternates and are excluded from the sitemap.
+
+Sample article `cricket-team-t20-tayari` demonstrates the NE-published / EN-missing case in production.
+
+### 3.3 Bilingual category model
+
+- Three MVP categories: **National / राष्ट्रिय**, **International / अन्तर्राष्ट्रिय**, **Sports / खेलकुद**.
+- Category slug is shared; `labels`, `seoTitle`, and `seoDescription` are per language.
+
+### 3.4 Language-specific SEO metadata
+
+- Every public page implements `generateMetadata({ params })`.
+- Helpers in `lib/seo.js`:
+  - `getLocalizedMetadata({ lang, pageTitle, pageDescription, subPath, ogImage, type })`
+  - `getCategoryMetadata(categorySlug, lang)`
+  - `getArticleMetadata(article, lang)` — emits `article:published_time`, `article:modified_time`, `article:section`, `article:tag`, `og:image`, alt text, and Twitter Card mirror.
+  - `getAlternateLanguageLinks(lang, subPath)` and `getArticleAlternates(article, lang)`.
+
+### 3.5 hreflang strategy
+
+- Static pages always emit `ne`, `en`, and `x-default → /ne` alternates.
+- Article pages only emit the cross-language alternate when the other-language translation exists and is `published`. Missing translations never produce a fake alternate URL.
+
+### 3.6 Sitemap and robots
+
+- Native Next.js `app/sitemap.js` generates URLs for both languages. It only emits article URLs whose translation is published in that language.
+- `app/robots.js` allows everything except `/admin`, `/admin/*`, and `/api`. Sitemap URL is included.
+
+### 3.7 Devanagari typography
+
+- `Noto Serif Devanagari` is loaded via `next/font/google`.
+- Global CSS uses `:lang(ne)` selectors to apply the Devanagari font, line-height ≥ 1.85, and a minimum body size of 15px.
+- The English wordmark (`The Political Review`) is wrapped with `lang="en"` and forced onto Playfair Display via `.font-logo`, even on `/ne`.
+- UI eyebrows / nav labels remain in Inter for visual consistency.
+
+### 3.8 Facebook-first content fields
+
+Each translation carries:
+- `facebookCaption` (full caption text)
+- `facebookHook` (lead/hook line)
+- `facebookHashtags` (string array)
+
+Facebook captions are surfaced both on the article page (in a blue-bordered card for manual copy/paste) and inside the bilingual article editor.
+
+### 3.9 Admin bilingual publishing foundation
+
+- `/admin` is a single visual prototype with sidebar tabs (Dashboard, Articles, Article Editor, Featured, Homepage Curation, Facebook Performance, Breaking Banner, Site Settings).
+- Articles table shows NE / EN status badges (Published / Draft / Missing) per article.
+- Article Editor exposes article-level fields (category, hero image, author, tags, featured, breaking, published date) plus a NE / EN tab switcher with all language-specific fields under each tab, including a dedicated Facebook block.
+- `/admin/articles` and `/admin/settings` exist as placeholder routes that redirect to the matching tab on `/admin`.
+- No persistence yet — Slice 1 will introduce real save logic.
+
+---
+
+## 4. MVP Navigation Decision
+
+**Primary navigation must remain simplified to five items:**
+
+| Order | English      | Nepali           | Path                |
+|-------|--------------|------------------|---------------------|
+| 1     | Home         | गृहपृष्ठ          | `/[lang]`           |
+| 2     | National     | राष्ट्रिय         | `/[lang]/national`  |
+| 3     | International| अन्तर्राष्ट्रिय   | `/[lang]/international` |
+| 4     | Sports       | खेलकुद           | `/[lang]/sports`    |
+| 5     | Contact Us   | सम्पर्क          | `/[lang]/contact`   |
+
+A generic **About** page is intentionally **not** in primary navigation. The publication is editor-led and trust is built on the **Editor's Desk** page (see §5).
+
+---
+
+## 5. Editor's Desk Decision
+
+The original "Influencer / About" concept was reframed:
+
+- The route is **`/[lang]/editors-desk`**.
+- The page is titled **Editor's Desk** / **सम्पादकीय डेस्क**.
+- The framing is **editor / creator / public newsroom voice**, not generic influencer vanity branding and not a corporate About.
+- Content sections: editor profile + lead pull-quote, editorial mission, coverage focus, Facebook community role, why TPR News exists, editorial standards, and a Contact / Follow CTA.
+- It is **linked from the footer** under the "Publication" column and from a small homepage section ("From the Editor's Desk"). It is **not** in primary navigation.
+- Old `/[lang]/about` route has been removed entirely (file deleted) so there is no duplicate-content trap.
+
+---
+
+## 6. Testing Results — Slice 0 Verification
+
+Run on the deployed prototype (`https://influence-hub-93.preview.emergentagent.com`).
+
+### Group C — SEO / hreflang
+
+| ID | Test | Result | Notes / Evidence |
+|----|------|--------|------------------|
+| C1 | Home metadata NE | **Pass** | `<title>` in Nepali; `<meta name="description">` in Nepali; `og:locale=ne_NP`. |
+| C2 | Home metadata EN | **Pass** | English title and description; `og:locale=en_US`. |
+| C3 | Category metadata NE + EN | **Pass** | `/ne/national` and `/en/national` each have unique localized title + description. |
+| C4 | Article metadata | **Pass** | `og:image`, `article:published_time`, `article:modified_time`, `article:section`, `article:tag`, `article:author` all rendered server-side. |
+| C5 | Hreflang NE page | **Pass** | `/ne/national` emits ne / en / x-default; x-default points to `/ne/national`. |
+| C6 | Hreflang article with translation | **Pass** | EN article links to the *correct Nepali slug* (`nijamati-sewa-sudhar-samayatalika`), not a copy of the English slug. |
+| C7 | Hreflang missing translation | **Pass** | `/ne/articles/cricket-team-t20-tayari` emits only the `ne` alternate (EN translation is `missing`, no fake link). |
+| C8 | Canonical points to current URL | **Pass** | `/en` → `…/en`, `/en/national` → `…/en/national`, `/en/articles/...` → `…/en/articles/...`. Never always `/ne`. |
+
+### Group D — Sitemap and robots
+
+| ID | Test | Result | Notes |
+|----|------|--------|-------|
+| D1 | Sitemap loads | **Pass** | Valid `<urlset>` XML, `Content-Type: application/xml`. |
+| D2 | Bilingual coverage | **Pass** | Includes `/ne`, `/en`, all categories per language, both contact pages, and **both `/ne/editors-desk` and `/en/editors-desk`**. |
+| D3 | Excludes missing translation | **Pass** | The cricket article appears only as the NE URL, exactly once. |
+| D4 | Translated article slugs | **Pass** | `/en/articles/public-service-reform-timeline` and `/ne/articles/nijamati-sewa-sudhar-samayatalika` are both listed with their correct localized slugs. |
+| D5 | robots.txt | **Pass** | `Disallow: /admin`, `Disallow: /admin/*`, `Disallow: /api`. Sitemap URL included. |
+
+### Group E — HTML language and accessibility
+
+| ID | Test | Result | Notes |
+|----|------|--------|-------|
+| E1 | Server-rendered `<html lang="ne">` on `/ne` | **Pass** | Verified in raw HTML response. |
+| E2 | Server-rendered `<html lang="en">` on `/en` | **Pass** *(after fix)* | Originally Needs Review (root layout was static `lang="ne"`). **Fixed** by introducing `middleware.js` that exposes `x-pathname` and a `headers()` read in the root layout. Now `/en/*` returns `<html lang="en">` server-side. |
+| E3 | English wordmark `lang="en"` on Nepali pages | **Pass** | Mobile and desktop wordmark wrappers both render `<span lang="en" class="font-logo">The Political Review</span>`. |
+| E4 | Admin Nepali fields use `lang="ne"` | **Pass** | Bilingual editor wraps the active translation block with `lang={activeLang}`; breaking-banner and read-only Nepali settings rows carry `lang="ne"`. |
+| E5 | Keyboard navigation + visible focus | **Needs Review (manual)** | All inputs and the language switcher use the `.focus-gold` utility (gold outline, 2px, offset 2px). Tab order follows DOM order which is logical. Recommend a manual screen-reader pass before public launch. Logged as production follow-up. |
+
+### Group F — Mobile UX (390 × 844 viewport, real Playwright)
+
+| ID | Test | Result | Notes |
+|----|------|--------|-------|
+| F1 | No horizontal overflow on `/ne` | **Pass** | `scrollWidth - clientWidth = 0`. |
+| F2 | Hamburger drawer | **Pass** | Hamburger button found; drawer opens with ≥ 5 nav links and the language switcher. |
+| F3 | Mobile language switch | **Pass** | Tapping `English` from `/ne` navigates to `/en`. |
+| F4 | Nepali article readability | **Pass** | Body `<p>` font-family is `Noto_Serif_Devanagari`, font-size 16px, line-height 30.4px (≈ 1.9). |
+| F5 | Admin on mobile | **Pass** | 5px scrollWidth diff is the vertical scrollbar artifact. Sidebar tabs converted to a horizontal swipeable strip; cards and stats stack cleanly. Confirmed via screenshot. |
+
+### Group G — Admin foundation
+
+| ID | Test | Result | Notes |
+|----|------|--------|-------|
+| G1 | `/admin` loads | **Pass** | HTTP 200. |
+| G2 | NE / EN status badges | **Pass** | Article rows render `Published` / `Draft` / `Missing` badges (e.g. cricket article shows EN = Missing). |
+| G3 | NE + EN tabs in editor | **Pass** | Editor uses a tab switcher with labels `नेपाली / NE` and `English / EN` and a per-tab `LangBadge`. |
+| G4 | Article-level fields | **Pass** | Category, Author, Hero image path, Published at, Tags, Featured + Breaking checkboxes all present. |
+| G5 | Language-specific fields | **Pass** | Title, Slug, Excerpt, Body, Image alt text, SEO title, SEO description, Facebook caption, Facebook hook line, Hashtags, Publish status — all rendered per language tab. |
+| G6 | Site Settings | **Pass** | `/admin?tab=settings` shows Site name, Tagline (NE), Tagline (EN), WhatsApp, Email, Facebook, Instagram, YouTube, Default OG image, Default SEO (NE / EN). `/admin/settings` redirects here. |
+
+---
+
+## 7. Production Follow-ups
+
+| Item | Severity | Reason | Recommended owner |
+|------|----------|--------|-------------------|
+| Manual keyboard / screen-reader audit | Medium | E5 was verified by inspecting CSS focus styles only. A11y reviewer should run NVDA / VoiceOver on header, drawer, language switcher, articles, and forms before public launch. | QA |
+| Persist admin edits | Medium | Admin is a visual prototype — the article editor, breaking banner, featured selector and settings do not save. Slice 1 should introduce JSON-file or DB persistence. | Engineering, Slice 1 |
+| Real Facebook posting / share-tracking | Low for now | Out of scope per brief. When ready, integrate Meta Graph API and tracker for manual post URLs on each translation. | Engineering, later slice |
+| Devanagari date formatting | Low | `toLocaleDateString('ne-NP')` works but Node's ICU may render Latin digits in some environments — verify on the production runtime. | QA |
+| Consolidate `text-zinc-100` legacy class on body | Low | `app/layout.js` body still uses `text-zinc-100`. Functionally fine; tidy it to `text-[#F3F4F6]` token alignment in a polish pass. | Engineering |
+| Search bar in header is a stub | Low | Not part of Slice 0 scope. Wire to real search in a later slice. | Engineering |
+
+---
+
+## 8. File Map (after Slice 0)
+
+```
+/app/lib/
+  siteConfig.js           # site, LANGUAGES, NAV, TOP_BAR, FOOTER_COLS, SWITCHABLE_STATIC_PATHS
+  categories.js           # 3 bilingual categories + helpers
+  articles.js             # translations.{ne,en} model + 3 sample articles
+  seo.js                  # all metadata helpers (canonical, hreflang, OG, articles)
+
+/app/middleware.js        # Forwards x-pathname so root layout can pick html lang server-side
+
+/app/app/
+  layout.js               # Root: reads x-pathname → <html lang="...">; loads Inter / Playfair / Noto Serif Devanagari
+  globals.css             # Kathmandu Midnight tokens + :lang(ne) typography rules
+  page.js                 # Redirects / → /ne
+  sitemap.js              # Native Next sitemap, only published translations
+  robots.js               # Disallows admin / api
+  [lang]/
+    layout.js             # Validates lang, mounts Header + Footer
+    page.js               # Home (incl. "From the Editor's Desk" homepage section)
+    [category]/page.js    # National / International / Sports
+    articles/[slug]/page.js
+    contact/page.js
+    editors-desk/page.js  # Replaces former /about
+  admin/
+    page.js               # Dashboard, Articles, Bilingual Editor, Settings, etc.
+    articles/page.js      # → redirects to /admin?tab=articles
+    settings/page.js      # → redirects to /admin?tab=settings
+
+/app/components/site/
+  Header.js               # Bilingual nav, language switcher, hamburger drawer
+  Footer.js               # Bilingual columns + Editor's Desk link
+  ArticleCard.js          # Reads article.translations[lang]
+  LangSync.js             # Client-side <html lang> sync (a11y, secondary to middleware)
+
+/app/public/
+  logo.png                # Brand mark
+  images/                 # All article hero images stored locally
+```
+
+---
+
+## 9. Out of Scope for Slice 0
+
+Explicitly **not** built in this slice (each will be a future slice):
+
+- Real article CRUD with persistence
+- Homepage curation drag-and-drop saves
+- Real-time breaking news system
+- Marketing / sponsor banner system
+- Live video integration
+- Facebook Graph API / scheduled posting
+- Government promises tracker
+- Social-comment reports
+- n8n workflow / RAG / automation
+
+These are intentionally deferred. Slice 0's job was foundation — and that foundation is now in place.

@@ -144,6 +144,28 @@ export default function HomePage({ params }) {
           ))}
         </div>
 
+        {/* From the Editor's Desk */}
+        <section className="mt-14 border border-gold-soft bg-navy-card p-6 md:p-10">
+          <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+            <div>
+              <div className="eyebrow mb-3">{lang === "ne" ? "सम्पादकीय डेस्कबाट" : "From the Editor's Desk"}</div>
+              <h2 className="font-serif text-2xl font-bold leading-tight text-[#F3F4F6] md:text-3xl">
+                {lang === "ne"
+                  ? `${site.founder} — सम्पादकीय आवाज, कभरेज प्राथमिकता र फेसबुक समुदायको परिचय।`
+                  : `${site.founder} — the editorial voice, coverage priorities and Facebook community behind The Political Review.`}
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-secondary md:text-base">
+                {lang === "ne"
+                  ? "स्वतन्त्र, गहिरो र पाठक-केन्द्रित नेपाली राजनीतिक पत्रकारिताको पछाडिको व्यक्ति र दृष्टिकोणका बारे थप पढ्नुहोस्।"
+                  : "Read about the person and the editorial principles behind independent, in-depth, reader-driven Nepali political journalism."}
+              </p>
+            </div>
+            <Link href={langPath(lang, "editors-desk")} className="btn-ghost-gold inline-flex items-center gap-2 px-5 py-3 text-xs whitespace-nowrap">
+              {lang === "ne" ? "सम्पादकीय डेस्क" : "Editor's Desk"} <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </section>
+
         {/* Newsletter / Follow */}
         <section className="relative mt-20 overflow-hidden border border-gold-soft bg-navy-card p-8 md:p-14">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[rgba(191,155,48,0.6)] to-transparent" />

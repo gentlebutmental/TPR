@@ -1,6 +1,7 @@
 import './globals.css'
+import { headers } from 'next/headers'
 import { Inter, Playfair_Display, Noto_Serif_Devanagari } from 'next/font/google'
-import { site, DEFAULT_LANGUAGE } from '@/lib/siteConfig'
+import { site, DEFAULT_LANGUAGE, isValidLang } from '@/lib/siteConfig'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -32,8 +33,11 @@ export const metadata = {
 }
 
 export default function RootLayout({ children }) {
+  const pathname = headers().get('x-pathname') || ''
+  const seg = pathname.split('/')[1] || ''
+  const lang = isValidLang(seg) ? seg : DEFAULT_LANGUAGE
   return (
-    <html lang={DEFAULT_LANGUAGE} className={`${inter.variable} ${playfair.variable} ${devanagari.variable}`}>
+    <html lang={lang} className={`${inter.variable} ${playfair.variable} ${devanagari.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{__html:'window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);'}} />
       </head>
