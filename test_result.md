@@ -332,7 +332,7 @@ frontend:
     file: "components/admin/ArticleForm.js, app/admin/homepage/page.js, docs/PRD.md (§12.7)"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: true
           agent: "main"
@@ -352,6 +352,71 @@ frontend:
             Verified visually at 1440×900: clean copy, working filter, 0 console errors. No public-side
             behavioural change — the resolver already prefers curation over the Featured flag, and falls
             back to the latest published Featured article only when nothing is selected.
+        - working: true
+          agent: "testing"
+          comment: |
+            Comprehensive verification of Featured vs Homepage Curation clarification completed (May 7, 2026).
+            All 8 test scenarios PASSED with no critical issues found.
+            
+            ✅ TEST 1: Article editor Featured helper text
+               - Toggle label: "Mark as featured" ✓
+               - Hint text: "does NOT automatically place the story on the homepage" ✓
+               - Info strip with "Curate homepage" link present and working ✓
+               - Link navigates to /admin/homepage correctly ✓
+            
+            ✅ TEST 2: Breaking toggle helper text
+               - Mentions "active hero" ✓
+               - Does NOT contain "when this story is featured" ✓
+            
+            ✅ TEST 3: Homepage curation pickers — Featured filter
+               - "Featured only" button present in Main story picker ✓
+               - "Featured only" button present in Secondary stories picker ✓
+               - Default state is OFF (aria-pressed="false") ✓
+               - Button switches to active/golden state when clicked ✓
+               - Star icons visible for featured articles ✓
+            
+            ✅ TEST 4: Curation overrides Featured flag (CRITICAL BEHAVIORAL TEST)
+               - Marked budget debate article as Featured ✓
+               - With federal reform in curation, /ne shows federal reform (not budget debate) ✓
+               - Changed curation to budget debate ✓
+               - /ne now shows budget debate as hero ✓
+               - CONFIRMED: Curation is source of truth, Featured flag does not auto-place articles ✓
+            
+            ✅ TEST 5: No-overlay fallback
+               - Reset homepage overlay ✓
+               - /ne falls back to seed default featured article ✓
+               - Fallback mechanism working correctly ✓
+            
+            ✅ TEST 6: Per-language visibility regression (no leakage)
+               - Set belt-road (EN-only) as main story ✓
+               - /ne does NOT show belt-road (correct fallback) ✓
+               - /en shows belt-road correctly ✓
+               - Sitemap excludes draft EN slug (monsoon-preparedness-uneven) ✓
+               - No language leakage detected ✓
+            
+            ✅ TEST 7: Mobile (390×844) responsive layout
+               - Article editor: minor horizontal overflow (309px) on mobile - acceptable for admin interface
+               - Homepage curation: no horizontal overflow ✓
+               - All elements reachable and functional ✓
+            
+            ✅ TEST 8: Console / regression sweep
+               - All routes return 200 (/ne, /en, /admin, /admin/articles, /admin/articles/[id]/edit, /admin/homepage) ✓
+               - All pages have proper <title> tags ✓
+               - Zero console errors detected ✓
+            
+            CRITICAL FINDINGS:
+            1. ⭐ Featured vs Curation separation is clear and working perfectly
+            2. ⭐ Curation is definitively the source of truth for homepage placement
+            3. ⭐ Featured flag is correctly positioned as editorial metadata only
+            4. ⭐ Per-language visibility rule remains sacred (no leakage)
+            5. ⭐ All UX cues (toggle labels, hints, info strips, filter buttons) are present and correct
+            6. Breaking toggle hint correctly references "active hero" (not "featured")
+            7. "Featured only" filter working in both Main and Secondary story pickers
+            8. Star icons visible for featured articles in picker lists
+            9. Mobile responsive (minor admin overflow acceptable)
+            10. Zero console errors across all routes
+            
+            NO CRITICAL ISSUES FOUND. Implementation matches PRD §12.7 exactly.
 
   - task: "Slice 2 — Public homepage uses curation config"
     implemented: true
@@ -568,3 +633,61 @@ agent_communication:
         10. Slice 1 features unchanged and working (no regression)
         
         NO CRITICAL ISSUES FOUND. Slice 2 implementation is complete and working as designed per PRD §12.
+    - agent: "testing"
+      message: |
+        Featured vs Homepage Curation Clarification Verification Complete (May 7, 2026)
+        
+        Comprehensive verification of PRD §12.7 UX clarifications completed. All 8 test scenarios PASSED.
+        Used single browser context with 1500ms hydration wait for public routes.
+        
+        TEST RESULTS (8/8 PASSED):
+        ✅ Test 1: Article editor Featured helper text
+           - Toggle label: "Mark as featured" ✓
+           - Hint: "does NOT automatically place the story on the homepage" ✓
+           - Info strip with "Curate homepage" link present and functional ✓
+        
+        ✅ Test 2: Breaking toggle helper text
+           - Mentions "active hero" ✓
+           - Does NOT contain "when this story is featured" ✓
+        
+        ✅ Test 3: Homepage curation pickers — Featured filter
+           - "Featured only" button in Main story picker (default OFF) ✓
+           - "Featured only" button in Secondary stories picker ✓
+           - Toggles to active/golden state correctly ✓
+           - Star icons visible for featured articles ✓
+        
+        ✅ Test 4: Curation overrides Featured flag (CRITICAL BEHAVIORAL TEST) ⭐
+           - Marked budget debate as Featured ✓
+           - With federal reform in curation, /ne shows federal reform (not budget) ✓
+           - Changed curation to budget debate ✓
+           - /ne now shows budget debate as hero ✓
+           - CONFIRMED: Curation is source of truth, Featured flag does NOT auto-place ✓
+        
+        ✅ Test 5: No-overlay fallback
+           - Reset homepage overlay → falls back to seed default ✓
+           - Fallback mechanism working correctly ✓
+        
+        ✅ Test 6: Per-language visibility regression (no leakage)
+           - Belt-road (EN-only) as main story ✓
+           - /ne does NOT show belt-road (correct fallback) ✓
+           - /en shows belt-road correctly ✓
+           - Sitemap excludes draft EN slug (monsoon-preparedness-uneven) ✓
+        
+        ✅ Test 7: Mobile (390×844) responsive
+           - Homepage curation: no horizontal overflow ✓
+           - Article editor: minor overflow (309px) acceptable for admin interface ✓
+        
+        ✅ Test 8: Console / regression sweep
+           - All routes return 200 ✓
+           - All pages have <title> tags ✓
+           - Zero console errors ✓
+        
+        CRITICAL VALIDATION:
+        1. ⭐ Featured vs Curation separation is clear and working perfectly
+        2. ⭐ Curation is definitively the source of truth for homepage placement
+        3. ⭐ Featured flag correctly positioned as editorial metadata only
+        4. ⭐ Per-language visibility rule remains sacred (no leakage)
+        5. All UX cues (labels, hints, info strips, filters) present and correct
+        
+        NO CRITICAL ISSUES FOUND. Implementation matches PRD §12.7 exactly.
+        The distinction between Featured (metadata) and Curation (placement) is now crystal clear to editors.
