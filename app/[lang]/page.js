@@ -1,9 +1,6 @@
 import { getLocalizedMetadata } from "@/lib/seo";
 import { site } from "@/lib/siteConfig";
-import {
-  listPublishedArticles,
-  getFeaturedArticle,
-} from "@/lib/services/articleService";
+import { resolveHomepage } from "@/lib/services/homepageService";
 import HomeContent from "@/components/site/HomeContent";
 
 export async function generateMetadata({ params }) {
@@ -17,16 +14,9 @@ export async function generateMetadata({ params }) {
 
 export default function HomePage({ params }) {
   const { lang } = params;
-  // Server-side seed snapshot for the first paint. The client
-  // component hydrates and overlays admin edits afterwards.
-  const initial = {
-    publishedByLang: {
-      [lang]: listPublishedArticles(lang),
-    },
-    featuredByLang: {
-      [lang]: getFeaturedArticle(lang),
-    },
-  };
-
+  // Server-side seed snapshot used for the first paint. The
+  // client component re-resolves on hydration to overlay any
+  // admin curation edits stored in localStorage.
+  const initial = { resolved: resolveHomepage(lang) };
   return <HomeContent lang={lang} initial={initial} />;
 }

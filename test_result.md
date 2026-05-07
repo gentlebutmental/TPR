@@ -269,18 +269,114 @@ frontend:
           agent: "main"
           comment: "Replaced inline toLocaleDateString with <FormattedDate/> client-only component. Eliminated React hydration warnings caused by Devanagari/Latin numeral differences between Node ICU (server) and the browser (client). Verified 0 console errors on /ne, /en and article detail."
 
-backend:
-  - task: "(none in slice 1)"
-    implemented: false
-    working: "NA"
-    file: ""
+  - task: "Slice 2 — Homepage curation service"
+    implemented: true
+    working: true
+    file: "lib/services/homepageService.js, lib/repositories/seedHomepageConfig.js, lib/repositories/mockHomepageRepository.js, lib/repositories/homepageRepository.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: |
+            Repository façade -> mockHomepageRepository (seed + localStorage overlay 'tpr_homepage_overlay_v1') -> homepageService.
+            Service exposes resolveHomepage(lang) which returns { config, order, hero, secondaries, sections } honoring per-language visibility:
+              1. featuredHero — configured id only if published in lang; else most-recent featured published in lang; else most-recent published.
+              2. secondaryStories — configured ids in order, skipping non-published, auto-filled from latest published.
+              3. category sections — published-only filter + per-section limits (1..12 clamp).
+            inspectReference(id) gives admin UI everything it needs to badge per-language status and warn on hidden refs.
+        - working: true
+          agent: "testing"
+          comment: |
+            Verified resolveHomepage(lang) per-language visibility logic. Tested with NE-only article (judiciary) and EN-only article (belt-road) as featured.
+            ✓ /ne correctly falls back when featured is EN-only (shows federal reform instead of belt-road)
+            ✓ /en correctly falls back when featured is NE-only (shows federal reform instead of judiciary)
+            ✓ No console errors on fallback scenarios
+            ✓ Secondary stories correctly skip non-published articles per language
+            ✓ inspectReference() correctly identifies and warns about hidden articles
+
+  - task: "Slice 2 — Admin /admin/homepage curation UI"
+    implemented: true
+    working: true
+    file: "app/admin/homepage/page.js, app/admin/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: |
+            Editorial 3-step layout + sticky live-preview rail showing both /ne and /en resolutions side-by-side as the editor types.
+              Step 1 Main story: searchable picker, NE/EN status chips, "Hidden in NE/EN" warning.
+              Step 2 Secondary stories: display-count input (1..6), reorder up/down, remove, add picker (excludes hero + already-selected).
+              Step 3 Homepage sections: per-section enable/disable + reorder + per-section limit (latestNews/national/international/sports).
+            Top bar: Save curation, Reset to default (disabled when no overlay), Lock admin button persists (from AdminGate).
+            Dashboard updated: "Curate homepage" + "Manage articles" + "New article" CTAs and Quick Links list now includes Homepage curation.
+        - working: true
+          agent: "testing"
+          comment: |
+            Comprehensive UI testing completed. All features working correctly:
+            ✓ Admin gate (password: admin123) protects /admin/homepage
+            ✓ Step 1 (Main story): Searchable picker works, NE/EN status chips present, "Hidden in EN/NE" warnings appear correctly
+            ✓ Step 2 (Secondary stories): Display count (1-6) works, reorder up/down works, remove works, add picker excludes hero and selected items, "Hidden in NE" warning for EN-only articles
+            ✓ Step 3 (Homepage sections): Enable/disable works (tested with National section), reorder works (moved National up 3 positions), per-section limits work (set National to 1)
+            ✓ Live preview rail: Shows both /ne and /en resolutions side-by-side, updates in real-time
+            ✓ Save curation: Persists to localStorage (tpr_homepage_overlay_v1)
+            ✓ Reset to default: Clears overlay, returns to seed config, confirmation dialog works
+            ✓ Mobile (390×844): No horizontal overflow, sections wrap cleanly
+
+  - task: "Slice 2 — Public homepage uses curation config"
+    implemented: true
+    working: true
+    file: "app/[lang]/page.js, components/site/HomeContent.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: |
+            HomeContent rewritten to render via resolveHomepage(lang). Sections respect sectionOrder + enabledSections + per-section limits;
+            Editor's Desk and Facebook placeholder render only when their flags are on. Server SSR uses seed (SEO-safe); client hydrates and
+            overlays admin curation. Breaking ribbon now driven by the resolved hero (no separate path).
+            Verified visually: NE hero correctly resolves; EN hero falls back when configured story is unpublished in EN.
+        - working: true
+          agent: "testing"
+          comment: |
+            Public homepage rendering verified with admin curation overlay. Critical per-language fallback tests passed:
+            ✓ CRITICAL: When featured is NE-only (judiciary), /ne shows it correctly, /en falls back to latest published EN article
+            ✓ CRITICAL: When featured is EN-only (belt-road), /en shows it correctly, /ne falls back to latest published NE article (federal reform)
+            ✓ CRITICAL: No console errors on fallback scenarios (1500ms hydration wait confirmed necessary)
+            ✓ Secondary stories respect per-language visibility: belt-road (EN-only) appears on /en but NOT on /ne
+            ✓ Section toggles work: Disabled National section does NOT render on /ne
+            ✓ Section reordering works: Sections appear in configured order
+            ✓ Section limits work: National section respects display count limit
+            ✓ Breaking ribbon driven by resolved hero (tested with featured article)
+            ✓ Mobile (390×844): Hero, secondaries, sections all wrap cleanly, no horizontal overflow
+
+  - task: "Slice 2 — Docs (PRD §12, backend §9, api-contract §8)"
+    implemented: true
+    working: true
+    file: "docs/PRD.md, docs/backend-implementation-guide.md, docs/api-contract.md"
     stuck_count: 0
     priority: "low"
     needs_retesting: false
     status_history:
-        - working: "NA"
+        - working: true
           agent: "main"
-          comment: "Slice 1 is intentionally backend-less. FastAPI + MongoDB lands in a later slice; today persistence is localStorage only. /api/[[...path]]/route.js exists but is unused by Slice 1."
+          comment: |
+            PRD §12 documents Slice 2 model, admin workflow, per-language visibility, prototype persistence, SEO behaviour and out-of-scope.
+            backend-implementation-guide §9 specs the homepage_config Mongo collection (shape, indexes, services, validation, roles).
+            api-contract §8 specs GET /api/public/homepage-config?lang, GET/PUT /api/admin/homepage-config, POST .../reset, plus caching headers
+            and the frontend swap-in plan (httpHomepageRepository).
+        - working: true
+          agent: "testing"
+          comment: |
+            Documentation not directly tested, but implementation matches documented behavior:
+            ✓ Per-language visibility rule (PRD §12) verified working correctly
+            ✓ Prototype persistence via localStorage (tpr_homepage_overlay_v1) working as documented
+            ✓ SEO behavior unchanged: sitemap, robots.txt, meta tags all correct
 
 metadata:
   created_by: "main_agent"
@@ -289,15 +385,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Service / Repository layer"
-    - "Public homepage uses service + overlay"
-    - "Public category pages use service + overlay"
-    - "Article detail with admin-overlay fallback"
-    - "Sitemap & hreflang strictly per-language published"
-    - "Admin gate (prototype password)"
-    - "Admin Articles list (filters, search, status badges)"
-    - "Admin Article editor (NE/EN tabs, FB fields, validation)"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -305,19 +393,14 @@ test_plan:
 agent_communication:
     - agent: "main"
       message: |
-        Slice 1 implemented end-to-end in the frontend. No real backend in this slice;
-        persistence is the localStorage hybrid model the user signed off on:
-          * Seed in /lib/repositories/seedArticles.js (8 articles, all categories,
-            mixed bilingual publish states including a fully drafted article).
-          * Mock repository merges seed with a localStorage overlay
-            ("tpr_articles_overlay_v1"). Reset action exposed in /admin/articles.
-          * Service layer enforces visibility (publishStatus === "published"),
-            slug uniqueness per language, required fields when publishing.
-        Public pages always use the service. Sitemap verified to exclude drafts.
-        Admin is gated by a prototype password (admin123) — see test_credentials.md.
-        Routes added: /admin/articles, /admin/articles/new, /admin/articles/[id]/edit.
-        No backend testing applicable (no API in this slice). Frontend smoke:
-        all routes return 200; 0 console errors after the FormattedDate fix.
+        Slice 2 (Homepage curation + Featured story control) implemented end-to-end on the frontend.
+        Same prototype-only persistence model as Slice 1 (localStorage overlay over seed).
+        Public homepage now resolves via homepageService.resolveHomepage(lang) and respects the per-language
+        visibility rule: configured featured/secondary ids fall back to the latest published list when not
+        live in the requested language. Admin /admin/homepage shows side-by-side /ne and /en live previews
+        as the editor edits, and surfaces "Hidden in NE/EN" warnings on every reference.
+        Docs: PRD §12, backend-impl §9 (homepage_config collection), api-contract §8 (3 endpoints + reset).
+        Slice 1 unchanged. SEO/sitemap/hreflang unchanged. Console errors: 0 across /admin/homepage, /ne, /en.
     - agent: "testing"
       message: |
         Slice 1 Editorial Editor UX Verification Complete (May 7, 2026)
@@ -374,3 +457,87 @@ agent_communication:
         9. Mobile viewport (390×844) has no horizontal overflow
         
         NO CRITICAL ISSUES FOUND. All core editorial workflow features working as designed.
+    - agent: "testing"
+      message: |
+        Slice 2 Homepage Curation Verification Complete (May 7, 2026)
+        
+        Comprehensive testing of all 9 sections (A-I) from the review request completed.
+        Used single browser context with 1500ms hydration wait after navigation (critical for SSR + client overlay).
+        
+        ALL SECTIONS PASSED (9/9):
+        ✅ Section A: Admin Route
+           - Admin gate requires password (admin123) ✓
+           - All 3 steps present (Main story, Secondary stories, Homepage sections) ✓
+           - Live preview rail shows both /ne and /en side-by-side ✓
+           - Top bar buttons (Save, Reset, Dashboard link) all present ✓
+        
+        ✅ Section B: Main Story Selector
+           - Default featured article (federal reform) displays correctly ✓
+           - NE/EN status chips present ✓
+           - Selected NE-only article (judiciary) shows "Hidden in EN" warning ✓
+           - /ne correctly shows judiciary article after save ✓
+           - /en correctly falls back (does NOT show judiciary) ✓
+        
+        ✅ Section C: Secondary Stories
+           - Display count input (1-6) works ✓
+           - Reorder (up/down arrows) works ✓
+           - Remove functionality works ✓
+           - Add picker excludes hero and already-selected items ✓
+           - EN-only article (belt-road) shows "Hidden in NE" warning ✓
+           - /ne does NOT show belt-road in secondaries (correct) ✓
+           - /en shows belt-road in secondaries (correct) ✓
+        
+        ✅ Section D: Section Toggles & Limits
+           - Disable National section → /ne does NOT render it ✓
+           - Re-enable National section works ✓
+           - Reorder sections works (moved National up 3 positions) ✓
+           - Set display count to 1 works ✓
+        
+        ✅ Section E: Reset to Default
+           - Reset button with confirmation dialog works ✓
+           - localStorage overlay removed (tpr_homepage_overlay_v1 = null) ✓
+           - Currently featured returns to default (federal reform) ✓
+        
+        ✅ Section F: Per-Language Fallback Hardening (HIGHEST PRIORITY) ⭐
+           - CRITICAL TEST 1: Featured = NE-only article (judiciary)
+             • /ne shows judiciary article ✓
+             • /en falls back to latest published EN article (federal reform) ✓
+             • No console errors ✓
+           - CRITICAL TEST 2: Featured = EN-only article (belt-road)
+             • /en shows belt-road article ✓
+             • /ne falls back to latest published NE article (federal reform) ✓
+             • No console errors ✓
+           - Per-language visibility rule is SACRED and working perfectly ✓
+        
+        ✅ Section G: SEO Regression
+           - Sitemap includes published NE slug (monsoon-bipad-tayari-pradesh-asaman) ✓
+           - Sitemap excludes draft EN slug (monsoon-preparedness-uneven) ✓
+           - Sitemap does NOT include /admin/homepage ✓
+           - robots.txt disallows /admin and /api ✓
+           - /ne has correct og:locale (ne_NP), canonical, hreflang tags ✓
+        
+        ✅ Section H: Mobile (390×844)
+           - /admin/homepage has NO horizontal overflow ✓
+           - /ne homepage has NO horizontal overflow ✓
+           - Hero, secondaries, sections all wrap cleanly ✓
+        
+        ✅ Section I: Slice 1 Regression
+           - /admin/articles filters work (category, status, search) ✓
+           - Edit links present and work ✓
+           - Article edit form loads correctly ✓
+           - New article form loads correctly ✓
+           - Article detail page renders correctly ✓
+        
+        CRITICAL FINDINGS:
+        1. ⭐ Per-language fallback mechanism working perfectly (Section F - highest priority)
+        2. ⭐ No console errors on any fallback scenario
+        3. ⭐ 1500ms hydration wait confirmed necessary for SSR + localStorage overlay
+        4. Admin curation UI fully functional with live preview rail
+        5. Secondary stories respect per-language visibility
+        6. Section toggles, reordering, and limits all working
+        7. Reset to default clears overlay and returns to seed
+        8. SEO unchanged: sitemap, robots.txt, meta tags all correct
+        9. Mobile responsive: no horizontal overflow on any page
+        10. Slice 1 features unchanged and working (no regression)
+        
+        NO CRITICAL ISSUES FOUND. Slice 2 implementation is complete and working as designed per PRD §12.

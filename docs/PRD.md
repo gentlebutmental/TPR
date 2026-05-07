@@ -456,3 +456,113 @@ not own media; only the URL is referenced.
 
 These ship in later slices and are tracked in the backlog.
 
+
+
+
+## 12. Slice 2 — Homepage Curation + Featured Story Control
+
+### 12.1 Goal
+
+Editors must be able to control what appears on the public homepage —
+featured hero, supporting stories, sections, and per-section counts — without
+touching code, while the **per-language visibility rule from Slice 1 stays
+sacred**.
+
+### 12.2 Curation model
+
+A single shared `homepage_config` document drives both `/ne` and `/en`:
+
+```ts
+{
+  featuredArticleId: string,
+  secondaryFeaturedArticleIds: string[],
+  sectionOrder: string[],
+  enabledSections: { [sectionKey: string]: boolean },
+  categorySectionLimits: { latestNews: number, national: number, international: number, sports: number, secondaryStories: number },
+  showEditorDeskSection: boolean,
+  showFacebookSectionPlaceholder: boolean,
+  updatedAt: ISO8601,
+}
+```
+
+Section keys (MVP): `featuredHero`, `secondaryStories`, `latestNews`,
+`national`, `international`, `sports`, `editorsDesk`, `facebookPlaceholder`.
+
+### 12.3 Admin workflow (`/admin/homepage`)
+
+The admin page mirrors the editorial workflow of the article editor:
+
+1. **Main story** — searchable picker, NE/EN status chips, warning banner if
+   the chosen story is not published in one or both languages.
+2. **Secondary stories** — multi-select with up/down reorder and remove,
+   display-count slider (1–6), per-row "Hidden in NE/EN" warnings.
+3. **Homepage sections** — toggle each section on/off, reorder via up/down,
+   per-section "Show N" limits for `latestNews`, `national`, `international`,
+   `sports`.
+4. **Live preview rail** — sticky panel rendering both `/ne` and `/en`
+   resolved sections **as you edit**, including per-section item counts and
+   titles. Users see the language-specific outcome before they save.
+5. **Save curation** persists to localStorage; **Reset to default** clears
+   the overlay and returns to the seed configuration.
+
+UX principles: editors never see raw JSON; helper text uses editorial
+language; no unsafe destructive actions without a confirm dialog.
+
+### 12.4 Per-language visibility (must not regress)
+
+Resolution order at render time, separately for each language:
+
+1. **Featured hero**
+   - configured `featuredArticleId`, **only** if published in `lang`
+   - else: most recent featured-flagged article published in `lang`
+   - else: most recent published article in `lang`
+2. **Secondary stories**
+   - configured ids in order, only if published in `lang`
+   - missing slots auto-filled from the latest published list (excluding hero
+     and any already-included secondaries)
+3. **Category sections** (`latestNews`, `national`, `international`, `sports`)
+   - latest published articles in `lang`, optional category filter,
+     respecting the per-section limit, excluding everything already used
+   - if the language has nothing published in that category the section
+     simply renders nothing (no empty heading)
+
+If `featuredArticleId` is set but the chosen story is unpublished in a given
+language, **the public homepage in that language shows the next-best
+fallback**, never the unpublished article. The admin warns about this in the
+"Currently featured" panel and on every secondary row.
+
+### 12.5 Prototype persistence (Slice 2)
+
+- LocalStorage key: `tpr_homepage_overlay_v1`.
+- Server-side rendering still returns the **seed** snapshot — admin overlays
+  hydrate on the client. SSR therefore remains SEO-safe; the canonical
+  homepage that crawlers receive is always derived from the seed
+  configuration.
+- All access is encapsulated in `/lib/services/homepageService.js`. The
+  repository layer (`mockHomepageRepository`) is the only place the storage
+  format is touched, so it can be swapped for a HTTP client against the
+  FastAPI backend without changing any UI code.
+
+### 12.6 SEO / AEO behaviour
+
+- `/ne` and `/en` keep their language-specific metadata (Slice 0) — homepage
+  curation only changes which articles render inside the page; metadata is
+  unchanged.
+- `hreflang`, canonical and sitemap continue to operate at the article level
+  via the article service (Slice 1). Curation does not add or remove URLs.
+- `robots.txt` continues to disallow `/admin` and `/api`; admin layout sets
+  `noindex,nofollow`. `/admin/homepage` is therefore not crawlable, not in
+  the sitemap, and emits no SEO signal.
+
+### 12.7 Out of scope for Slice 2
+
+Marketing banners, breaking-news carousel controls, live video, government
+promises tracker, n8n, RAG, real Facebook API, real backend, MongoDB, real
+auth. These remain in the roadmap.
+
+### 12.8 Future production (Slice 3+)
+
+A `homepage_config` collection in MongoDB. The admin will PUT the document;
+the public site will GET the published copy. The frontend façade remains the
+same (`homepageService` / `homepageRepository`); only the underlying
+implementation changes.

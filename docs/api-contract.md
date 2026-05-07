@@ -595,3 +595,123 @@ For implementation convenience, here is the full set of response shapes the fron
 - Real-time analytics ingestion (page-view counters, share counts).
 
 These are reserved in the model only — no endpoints required yet.
+
+
+## 8. Slice 2 addendum — Homepage curation endpoints
+
+> Status: contract only. Implemented client-side via
+> `/lib/services/homepageService.js` against a localStorage-backed mock. The
+> shapes below are what the future FastAPI backend MUST return so the
+> frontend façade can be swapped without UI changes.
+
+### 8.1 `GET /api/public/homepage-config?lang=ne|en`
+
+Read-only, public, no auth. Returns the resolved homepage payload that the
+public site renders. The server applies the per-language visibility rule.
+
+**Request**
+
+```http
+GET /api/public/homepage-config?lang=ne
+```
+
+**Response (200)**
+
+```jsonc
+{
+  "lang": "ne",
+  "config": {
+    "featuredArticleId": "art-federal-reform-2025",
+    "secondaryFeaturedArticleIds": ["art-budget-debate-2025", "..."],
+    "sectionOrder": ["featuredHero","secondaryStories","latestNews","national","international","sports","editorsDesk","facebookPlaceholder"],
+    "enabledSections": { "featuredHero": true, "secondaryStories": true, "...": true },
+    "categorySectionLimits": { "latestNews": 6, "national": 3, "international": 3, "sports": 3, "secondaryStories": 3 },
+    "showEditorDeskSection": true,
+    "showFacebookSectionPlaceholder": true,
+    "updatedAt": "2025-06-18T12:00:00+05:45"
+  },
+  "hero":         { /* ArticleSummary */ },
+  "secondaries": [ { /* ArticleSummary */ } ],
+  "sections": [
+    { "key": "latestNews",     "type": "articles", "items": [ { /* ArticleSummary */ } ] },
+    { "key": "national",       "type": "articles", "items": [ ... ] },
+    { "key": "international",  "type": "articles", "items": [ ... ] },
+    { "key": "sports",         "type": "articles", "items": [ ... ] },
+    { "key": "editorsDesk",    "type": "static" },
+    { "key": "facebookPlaceholder", "type": "static" }
+  ]
+}
+```
+
+`ArticleSummary` follows the existing public article shape (id, category,
+heroImage, isFeatured, isBreaking, publishedAt, author, and the requested
+language's translation fields only).
+
+### 8.2 `GET /api/admin/homepage-config`
+
+**Auth**: Bearer JWT, role `editor` or `admin`.
+Returns the **raw** config document for the admin UI (no per-language
+resolution). Includes `_warnings[]` listing references to articles that no
+longer exist or are unpublished in one or both languages, so the editor can
+fix them.
+
+```jsonc
+{
+  "config": { /* raw document, see backend-implementation-guide §9.1 */ },
+  "warnings": [
+    { "field": "featuredArticleId",
+      "value": "art-foo",
+      "issue": "ne_not_published" },
+    { "field": "secondaryFeaturedArticleIds[2]",
+      "value": "art-bar",
+      "issue": "article_not_found" }
+  ]
+}
+```
+
+### 8.3 `PUT /api/admin/homepage-config`
+
+**Auth**: Bearer JWT, role `editor` or `admin`.
+Replaces the canonical config. Server validates per
+`backend-implementation-guide §9.4`. Returns the persisted document and the
+same `warnings` shape as GET.
+
+**Request**
+
+```jsonc
+{
+  "featuredArticleId": "art-federal-reform-2025",
+  "secondaryFeaturedArticleIds": ["art-budget-debate-2025", "..."],
+  "sectionOrder": [ "featuredHero", "secondaryStories", "..." ],
+  "enabledSections": { "featuredHero": true, "..." },
+  "categorySectionLimits": { "latestNews": 6, "..." },
+  "showEditorDeskSection": true,
+  "showFacebookSectionPlaceholder": true
+}
+```
+
+**Errors**
+
+- `400 Bad Request` — schema/validation failure (unknown section key, limits
+  out of range, etc.). Body: `{ "code": "validation_error", "errors": [...] }`.
+- `401/403` — auth/role mismatch.
+
+### 8.4 `POST /api/admin/homepage-config/reset`
+
+**Auth**: Bearer JWT, role `admin`.
+Deletes the canonical document; subsequent reads return the seed. Useful for
+parity with the prototype's "Reset to default" action.
+
+### 8.5 Caching headers (production guidance)
+
+- `GET /api/public/homepage-config` → `Cache-Control: public, max-age=60,
+  stale-while-revalidate=300`. Editors expect homepage changes to propagate
+  within ~60 s; that is acceptable for a Facebook-first newsroom.
+- `GET /api/admin/homepage-config` → `Cache-Control: no-store`.
+
+### 8.6 Frontend swap-in plan
+
+Today: `homepageRepository` → `mockHomepageRepository` (seed + localStorage).
+Tomorrow: `homepageRepository` → `httpHomepageRepository` (calls the three
+endpoints above). The façade is the only thing that changes.
+

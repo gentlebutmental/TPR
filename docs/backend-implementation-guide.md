@@ -584,3 +584,76 @@ Provide three fixtures matching the prototype's seed:
 See also:
 - [`/docs/api-contract.md`](./api-contract.md) — request/response shapes per endpoint.
 - [`/docs/PRD.md`](./PRD.md) — product requirements and Slice 0 record.
+
+
+## 9. Slice 2 addendum — `homepage_config` collection
+
+Slice 2 introduces a single curation document the admin maintains and the
+public site reads. The frontend already enforces the per-language visibility
+rule when resolving the homepage, so the backend only needs to store and
+serve the raw config. Visibility is **never** stored here — it is derived
+from `articles.translations[lang].publishStatus` at read time.
+
+### 9.1 Collection shape (MongoDB)
+
+```ts
+// collection: homepage_config
+//
+// Convention: a single canonical document with `_id: "default"`. Schemas
+// support multiple presets in the future (e.g. holiday curation), but MVP
+// only needs one.
+
+{
+  _id: "default",                              // string
+  featuredArticleId: ObjectId | string | null,
+  secondaryFeaturedArticleIds: (ObjectId | string)[],
+  sectionOrder: string[],                      // see SECTION_KEYS
+  enabledSections: { [sectionKey: string]: boolean },
+  categorySectionLimits: {
+    latestNews: number,
+    national: number,
+    international: number,
+    sports: number,
+    secondaryStories: number,
+  },
+  showEditorDeskSection: boolean,
+  showFacebookSectionPlaceholder: boolean,
+  updatedAt: ISODate,
+  updatedBy: ObjectId | null,                  // future: editor user id
+}
+```
+
+### 9.2 Indexes
+
+`_id: "default"` is enough for MVP; no secondary indexes required.
+
+### 9.3 Service responsibilities
+
+`homepage_config_service` (FastAPI):
+
+- `get_config()` → returns the document or, if missing, a deterministic seed
+  identical to `/lib/repositories/seedHomepageConfig.js`.
+- `save_config(patch, by_user_id)` → upserts `_id: "default"`, sets
+  `updatedAt`, validates references exist in `articles`.
+- `reset_config()` → deletes the document; future GETs fall back to seed.
+
+`homepage_resolver_service` (read path):
+
+- For a given `lang`, performs the same resolution algorithm as
+  `/lib/services/homepageService.js#resolveHomepage`. The frontend will
+  switch from local resolution to a thin HTTP client; the algorithm is the
+  reference implementation.
+
+### 9.4 Validation rules (server-side parity)
+
+- `sectionOrder` items must be in `SECTION_KEYS` (no unknown blocks).
+- `categorySectionLimits.*` clamps to `[1, 12]`.
+- Article id references must point to existing `articles._id`. Unknown ids
+  are stored but flagged in the admin response so the editor can clean up.
+- `updatedAt` is server-set; clients cannot override.
+
+### 9.5 Roles
+
+- `editor` and `admin` may PUT the config.
+- Public reads (`GET /api/public/homepage-config`) require no auth.
+

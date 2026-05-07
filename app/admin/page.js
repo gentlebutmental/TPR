@@ -121,6 +121,9 @@ export default function AdminDashboardPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href="/admin/homepage" className="btn-ghost-gold inline-flex items-center gap-2 px-4 py-2 text-xs">
+              <Star className="h-3.5 w-3.5" /> Curate homepage
+            </Link>
             <Link href="/admin/articles" className="btn-ghost-gold inline-flex items-center gap-2 px-4 py-2 text-xs">
               <FileText className="h-3.5 w-3.5" /> Manage articles
             </Link>
@@ -195,6 +198,12 @@ export default function AdminDashboardPage() {
               <h3 className="font-serif text-xl font-bold">Quick links</h3>
               <ul className="mt-4 space-y-2 text-sm">
                 <li>
+                  <Link href="/admin/homepage" className="flex items-center justify-between border border-gold-soft bg-navy-deep px-4 py-3 hover:border-gold">
+                    <span className="flex items-center gap-2"><Star className="h-4 w-4 text-gold" /> Homepage curation</span>
+                    <span className="text-[11px] text-muted-km">Featured · sections</span>
+                  </Link>
+                </li>
+                <li>
                   <Link href="/admin/articles" className="flex items-center justify-between border border-gold-soft bg-navy-deep px-4 py-3 hover:border-gold">
                     <span className="flex items-center gap-2"><FileText className="h-4 w-4 text-gold" /> Article manager</span>
                     <span className="text-[11px] text-muted-km">Filters · status · edit</span>
@@ -221,7 +230,6 @@ export default function AdminDashboardPage() {
             <div className="border border-gold-soft bg-navy-card p-6">
               <h3 className="font-serif text-xl font-bold">Coming soon</h3>
               <ul className="mt-4 space-y-2 text-sm text-secondary">
-                <li className="flex items-center gap-2"><Star className="h-4 w-4 text-gold" /> Featured article selector</li>
                 <li className="flex items-center gap-2"><Megaphone className="h-4 w-4 text-gold" /> Breaking banner controls</li>
                 <li className="flex items-center gap-2"><Facebook className="h-4 w-4 text-gold" /> Facebook performance</li>
                 <li className="flex items-center gap-2"><Users className="h-4 w-4 text-gold" /> Editorial team & roles</li>
