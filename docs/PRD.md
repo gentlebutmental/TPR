@@ -281,3 +281,111 @@ Explicitly **not** built in this slice (each will be a future slice):
 - n8n workflow / RAG / automation
 
 These are intentionally deferred. Slice 0's job was foundation — and that foundation is now in place.
+
+---
+
+## 10. Backend Integration Plan (added before Slice 1)
+
+> Companion docs:
+> - **[/docs/backend-implementation-guide.md](./backend-implementation-guide.md)** — full architecture, schema, validation, indexes, media plan, auth plan, developer checklist.
+> - **[/docs/api-contract.md](./api-contract.md)** — endpoint-by-endpoint request/response shapes.
+
+### 10.1 Summary
+
+The current Next.js prototype reads from local mock data in `/lib/articles.js`, `/lib/categories.js`, and `/lib/siteConfig.js`. The production backend will be a **FastAPI + MongoDB** service deployed on **AWS**. Media will live in **S3 + CloudFront** (or Cloudinary). Admin auth (JWT / session, role-based) ships with the backend, not before.
+
+The frontend will adopt a **repository / service-layer pattern** so the swap from mock data to real APIs is a one-line change in `/lib/repositories/articlesRepository.js`. The admin UI does not need to be rewritten.
+
+```
+UI components
+  └─▶ lib/services/articleService.js       (business rules, validation mirror)
+        └─▶ lib/repositories/articlesRepository.js   (interface)
+              ├─▶ mockArticlesRepository.js          ← today
+              └─▶ apiArticlesRepository.js           ← Slice 1+ (calls FastAPI)
+```
+
+Matching adapters exist for `categories` and `siteSettings`.
+
+### 10.2 Article publish visibility rules (normative)
+
+The most important rule of the system. Every public read path enforces:
+
+```
+isVisible(article, lang)  ⇔  article.status == "published"
+                            AND  article.translations[lang].publishStatus == "published"
+```
+
+Consequences:
+
+- `/[lang]/articles/<slug>` returns 404 if the requested language is not published, even if the other language is.
+- Category lists exclude articles whose requested-language translation is not published.
+- The sitemap lists each article URL **only for the language where it is actually published**.
+- `<link rel="alternate" hreflang="...">` is emitted **only** when the alternate language version is published. No fake alternates ever.
+- Article-level `status != "published"` (draft / archived) overrides everything — no public visibility regardless of per-language status.
+
+### 10.3 Backend stack decisions
+
+| Concern | Decision |
+|---|---|
+| API framework | **FastAPI** (Python, Pydantic v2, async via Motor) |
+| Primary database | **MongoDB** (Atlas in production; per-language unique sparse indexes on slugs) |
+| Media storage | **AWS S3 + CloudFront** *or* **Cloudinary** (decision pending; both documented) |
+| Hosting | **AWS** (compute, DB Atlas peered, CDN) |
+| Admin auth | JWT or secure session, **role-based**: `admin` / `editor` / `contributor` |
+| Public APIs | Unauthenticated, CDN-friendly, read-only |
+
+### 10.4 Recommended MongoDB collections
+
+| Collection | Slice | Purpose |
+|---|---|---|
+| `articles` | First backend slice | Bilingual articles (full schema in backend guide §4.1). |
+| `categories` | First backend slice | Slug + bilingual labels + bilingual SEO. |
+| `site_settings` | First backend slice | Single document; site name, taglines, contact, social, default SEO. |
+| `homepage_config` | Later | Hero, section order, enabled modules. |
+| `breaking_news` | Later | Active strip items per language. |
+| `marketing_banners` | Later | Sponsor placements, schedules, per-language creative. |
+| `facebook_items` | Later | Curated FB posts/videos for home; later API-synced. |
+| `audit_logs` | Later | Append-only admin change history. |
+| `media_assets` | Later | Metadata for uploaded images. |
+
+### 10.5 SEO / AEO impact
+
+- **Public pages must remain SEO/AEO-safe.** Article detail responses include an `alternates` block so the frontend can decide hreflang correctly without a second round-trip.
+- **Sitemap** is generated from the public API (or direct DB read) and must include only published language versions. The frontend's `app/sitemap.js` already enforces this against the mock data.
+- **Metadata** (title, description, OG image, alt, published/modified time, section, tag) all come straight from API fields — no derivation on the client.
+- **Admin pages do not need SEO.** `/admin` is `noindex`, `robots.txt` disallows `/admin*` and `/api`, and admin layouts add `<meta name="robots" content="noindex,nofollow">`.
+
+### 10.6 Frontend impact when the backend is connected
+
+| Area | Change |
+|---|---|
+| `/lib/repositories/articlesRepository.js` | Re-export `apiArticlesRepository` instead of `mockArticlesRepository`. |
+| Public article pages | Switch from `getArticleBySlug` over local data to `articleService.getPublicArticleBySlug(lang, slug)`. |
+| Admin forms | Wire `onSubmit` handlers to `articleService.create / update / publishLanguage / unpublishLanguage / archive`. |
+| `app/sitemap.js` | Source from `articleService.listArticlesForSitemap()` (or `GET /api/public/sitemap-data`). |
+| Metadata generators (`lib/seo.js`) | Already shaped to consume API responses; no contract change. |
+| Category pages | Use `articleService.getPublicArticlesByCategory(lang, category)`. |
+| Home page | Composes `articleService.getPublicArticles(lang, { featured: true })` plus future `homepageConfigService`. |
+
+### 10.7 Acceptance for the backend slice
+
+A backend implementation is acceptance-complete when:
+
+1. The article schema and validation match the backend implementation guide §4–§5 exactly.
+2. All endpoints in `api-contract.md` §2–§5 return the documented shapes, including the `alternates` block.
+3. Slug uniqueness is enforced per language with 409 responses.
+4. Public endpoints filter strictly on `status == "published"` AND `translations[lang].publishStatus == "published"`.
+5. The frontend's existing `mockArticlesRepository` can be swapped to `apiArticlesRepository` with no admin UI rewrite and no public page rewrite.
+6. Test fixtures cover the NE-published / EN-missing case (the cricket article from Slice 0 sample data).
+
+### 10.8 Explicit non-goals of the documentation task
+
+This documentation task **does not**:
+
+- Build the FastAPI backend.
+- Create MongoDB collections.
+- Add authentication.
+- Replace any current mock or local data on the frontend.
+- Change any current page or component behavior.
+
+It produces only `/docs/backend-implementation-guide.md`, `/docs/api-contract.md`, and this PRD update.
