@@ -40,37 +40,48 @@ function Card({ item, lang }) {
       ? { href: item.href, target: '_blank', rel: 'noreferrer' }
       : { href: item.href }
     : {};
+  const ctaLabel =
+    item.linkLabel ||
+    (lang === 'ne' ? 'पढ्नुहोस्' : 'Read');
   return (
     <Wrapper
       {...wrapperProps}
-      className={`group flex min-w-[280px] max-w-[420px] flex-shrink-0 snap-start gap-3 border border-gold-soft bg-navy-card px-3 py-2.5 transition-colors sm:min-w-[320px] md:min-w-[360px] ${
+      className={`group flex w-[80vw] max-w-[420px] flex-shrink-0 snap-start flex-col gap-1.5 border border-gold-soft bg-navy-card px-3 py-2.5 transition-colors sm:w-[360px] md:w-[400px] ${
         item.href ? 'hover:border-gold' : ''
       }`}
     >
-      <Pill label={item.label} lang={lang} />
-      <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-[13px] font-semibold leading-snug text-[#F3F4F6] group-hover:text-gold">
-          {item.title}
-        </div>
-        {item.summary && (
-          <div className="mt-0.5 line-clamp-1 text-[11px] text-secondary">
-            {item.summary}
-          </div>
-        )}
+      {/* Top row: just the label pill — leaves the title full card width. */}
+      <div className="flex items-center">
+        <Pill label={item.label} lang={lang} />
       </div>
+
+      {/* Title — full card width, allows up to 3 lines on mobile / 2 on desktop. */}
+      <div
+        className="line-clamp-3 text-[13.5px] font-semibold leading-snug text-[#F3F4F6] group-hover:text-gold md:line-clamp-2 md:text-[14px]"
+        lang={lang}
+      >
+        {item.title}
+      </div>
+
+      {/* Summary (optional) — clamped to 1 line so the card stays compact. */}
+      {item.summary && (
+        <div className="line-clamp-1 text-[11px] text-secondary" lang={lang}>
+          {item.summary}
+        </div>
+      )}
+
+      {/* CTA on its own row aligned right, never squeezes the title. */}
       {item.href && (
-        <span
-          className="flex flex-shrink-0 items-center self-start text-[10px] font-bold uppercase tracking-[0.18em] text-gold"
-          aria-hidden
-        >
-          {item.linkLabel ||
-            (lang === 'ne' ? 'पढ्नुहोस्' : 'Read')}{' '}
-          {item.isExternal ? (
-            <ExternalLink className="ml-1 h-3 w-3" />
-          ) : (
-            <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-          )}
-        </span>
+        <div className="mt-auto pt-1 text-right">
+          <span className="inline-flex max-w-full items-center text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+            <span className="truncate">{ctaLabel}</span>
+            {item.isExternal ? (
+              <ExternalLink className="ml-1 h-3 w-3 flex-shrink-0" />
+            ) : (
+              <ArrowRight className="ml-1 h-3 w-3 flex-shrink-0 transition-transform group-hover:translate-x-0.5" />
+            )}
+          </span>
+        </div>
       )}
     </Wrapper>
   );
