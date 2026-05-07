@@ -3,39 +3,39 @@
 @tailwind utilities;
 
 /* ============================================================
-   KATHMANDU MIDNIGHT — design tokens
+   KATHMANDU MIDNIGHT — design tokens + bilingual typography
    ============================================================ */
 @layer base {
   :root {
-    /* Tailwind/shadcn HSL mappings */
-    --background: 220 47% 8%;        /* #0B1120 */
-    --foreground: 220 14% 96%;       /* #F3F4F6 */
-    --card: 220 39% 11%;             /* #111827 */
+    /* shadcn/ui HSL tokens */
+    --background: 220 47% 8%;
+    --foreground: 220 14% 96%;
+    --card: 220 39% 11%;
     --card-foreground: 220 14% 96%;
     --popover: 220 39% 11%;
     --popover-foreground: 220 14% 96%;
-    --primary: 43 60% 47%;           /* #BF9B30 */
+    --primary: 43 60% 47%;
     --primary-foreground: 220 47% 8%;
     --secondary: 220 39% 14%;
     --secondary-foreground: 220 14% 96%;
     --muted: 220 30% 18%;
-    --muted-foreground: 215 20% 65%; /* #94A3B8 */
-    --accent: 43 60% 47%;            /* #BF9B30 */
+    --muted-foreground: 215 20% 65%;
+    --accent: 43 60% 47%;
     --accent-foreground: 220 47% 8%;
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 43 60% 47% / 0.22;     /* gold @ 22% */
+    --border: 43 60% 47% / 0.22;
     --input: 220 30% 18%;
     --ring: 43 60% 47%;
     --radius: 0.375rem;
 
-    /* Direct CSS vars */
+    /* Kathmandu Midnight palette */
     --km-base: #0B1120;
     --km-card: #111827;
     --km-deep: #080D18;
     --km-elev: #1a2435;
     --km-gold: #BF9B30;
-    --km-gold-light: #FCD34D;
+    --km-gold-light: #FCD34D;  /* saffron metadata */
     --km-text: #F3F4F6;
     --km-text-secondary: #CBD5E1;
     --km-text-muted: #94A3B8;
@@ -47,12 +47,26 @@
     background: var(--km-base);
     color: var(--km-text);
   }
+
   body {
-    font-family: var(--font-sans), 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-ui), 'Inter', ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.6;
   }
+
+  /* Language-specific typography. :lang() selector traverses up to
+     any ancestor carrying lang="ne" (set per-route in [lang]/layout). */
+  :lang(ne), :lang(ne) h1, :lang(ne) h2, :lang(ne) h3, :lang(ne) h4, :lang(ne) p, :lang(ne) li, :lang(ne) span, :lang(ne) a, :lang(ne) button {
+    font-family: var(--font-devanagari), 'Noto Serif Devanagari', 'Mukta', serif;
+  }
+  :lang(ne) { line-height: 1.85; }
+  :lang(ne) p { line-height: 1.9; }
+  :lang(ne) h1, :lang(ne) h2, :lang(ne) h3 { line-height: 1.35; letter-spacing: 0.005em; }
+
+  /* Minimum body text for Devanagari is 15px to stay readable */
+  :lang(ne) p, :lang(ne) li { font-size: max(15px, 1rem); }
+
   ::selection { background: rgba(191,155,48,0.35); color: #fff; }
 }
 
@@ -60,19 +74,18 @@
    Utilities
    ============================================================ */
 @layer utilities {
-  .font-serif {
-    font-family: var(--font-serif), 'Playfair Display', Georgia, 'Times New Roman', serif;
-    font-feature-settings: "lnum" 1;
-  }
-  .font-sans  { font-family: var(--font-sans), 'Inter', ui-sans-serif, system-ui, sans-serif; }
+  .font-serif { font-family: var(--font-editorial), 'Playfair Display', Georgia, serif; font-feature-settings: "lnum" 1; }
+  .font-sans  { font-family: var(--font-ui), 'Inter', ui-sans-serif, system-ui, sans-serif; }
+  .font-devanagari { font-family: var(--font-devanagari), 'Noto Serif Devanagari', serif; }
+
+  /* For the English wordmark in the header — always Playfair even on /ne */
+  .font-logo { font-family: var(--font-editorial), 'Playfair Display', Georgia, serif !important; }
 
   /* Surfaces */
   .bg-navy        { background-color: var(--km-base); }
   .bg-navy-card   { background-color: var(--km-card); }
   .bg-navy-deep   { background-color: var(--km-deep); }
   .bg-navy-elev   { background-color: var(--km-elev); }
-  .bg-base        { background-color: var(--km-base); }
-  .bg-card-km     { background-color: var(--km-card); }
 
   /* Text */
   .text-gold       { color: var(--km-gold); }
@@ -88,25 +101,29 @@
   .border-gold        { border-color: var(--km-gold); }
   .border-gold-soft   { border-color: var(--km-border); }
   .border-gold-strong { border-color: var(--km-border-strong); }
-  .divide-gold-soft > * + * { border-color: var(--km-border); }
-  .ring-gold-soft     { --tw-ring-color: var(--km-border); }
 
-  /* Editorial type helpers */
+  /* Editorial helpers */
   .eyebrow {
     font-size: 10px;
     letter-spacing: 0.32em;
     text-transform: uppercase;
     font-weight: 700;
     color: var(--km-gold);
+    font-family: var(--font-ui), 'Inter', sans-serif;
   }
+  /* Keep eyebrow/labels in sans even on /ne */
+  :lang(ne) .eyebrow { font-family: var(--font-ui), 'Inter', sans-serif; letter-spacing: 0.18em; }
+
   .nav-label {
     font-size: 12px;
     letter-spacing: 0.24em;
     text-transform: uppercase;
     font-weight: 500;
   }
+  :lang(ne) .nav-label { letter-spacing: 0.06em; text-transform: none; font-size: 14px; font-weight: 600; }
+
   .display-title {
-    font-family: var(--font-serif), 'Playfair Display', Georgia, serif;
+    font-family: var(--font-editorial), 'Playfair Display', Georgia, serif;
     font-weight: 700;
     letter-spacing: 0.06em;
   }
@@ -153,23 +170,13 @@
     color: var(--km-gold-light);
   }
 
-  /* Gold divider with center ornament */
-  .gold-rule {
-    height: 1px;
-    background: linear-gradient(to right, transparent, var(--km-border-strong), transparent);
+  /* Accessibility focus */
+  .focus-gold:focus-visible {
+    outline: 2px solid var(--km-gold);
+    outline-offset: 2px;
   }
 
   /* Line clamps */
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 }

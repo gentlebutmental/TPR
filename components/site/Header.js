@@ -6,14 +6,48 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Facebook, Twitter, Youtube, Search, Menu, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { site, topBarLinks, navLinks } from "@/lib/siteData";
+import {
+  site,
+  NAV,
+  TOP_BAR,
+  LANGUAGES,
+  otherLang,
+  SWITCHABLE_STATIC_PATHS,
+} from "@/lib/siteConfig";
 
-export default function Header() {
-  const pathname = usePathname();
+// Given current pathname e.g. "/ne/national", compute the equivalent
+// pathname in the other language. Falls back to localized home if the
+// path is not a known switchable one.
+function computeSwitchHref(pathname, currentLang) {
+  const alt = otherLang(currentLang);
+  if (!pathname) return `/${alt}`;
+  const parts = pathname.split("/").filter(Boolean); // [lang, ...rest]
+  if (parts.length === 0) return `/${alt}`;
+  const rest = parts.slice(1).join("/");
+  if (!rest) return `/${alt}`;
+
+  // Article detail — slugs differ across languages; safest is to
+  // fall back to localized home so we never produce a broken URL.
+  if (parts[1] === "articles") return `/${alt}`;
+
+  // Known static page — map 1:1.
+  if (SWITCHABLE_STATIC_PATHS.has(rest)) return `/${alt}/${rest}`;
+
+  return `/${alt}`;
+}
+
+export default function Header({ lang = "ne" }) {
+  const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
-  const isActive = (href) => {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(href + "/");
+
+  const basePrefix = `/${lang}`;
+  const hrefFor = (sub) => (sub ? `${basePrefix}/${sub}` : basePrefix);
+  const switchHref = computeSwitchHref(pathname, lang);
+
+  const isActive = (sub) => {
+    const target = hrefFor(sub);
+    if (sub === "") return pathname === target;
+    return pathname === target || pathname.startsWith(target + "/");
   };
 
   const SocialIcons = ({ size = 14 }) => (
@@ -30,162 +64,166 @@ export default function Header() {
     </div>
   );
 
+  const LanguageSwitcher = ({ className = "" }) => (
+    <div className={`flex items-center divide-x divide-[rgba(191,155,48,0.35)] text-[11px] font-semibold ${className}`}>
+      {LANGUAGES.map((l) => {
+        const active = l.code === lang;
+        const href = l.code === lang ? pathname || `/${lang}` : switchHref;
+        return (
+          <Link
+            key={l.code}
+            href={href}
+            lang={l.code}
+            aria-label={`Switch to ${l.label}`}
+            className={`px-2 py-0.5 transition-colors ${
+              active ? "text-gold" : "text-muted-km hover:text-gold"
+            }`}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
+    </div>
+  );
+
+  // Brand mark: logo + wordmark on a single line
+  const Brand = ({ size = "lg" }) => {
+    const dims =
+      size === "sm"
+        ? { logo: 36, text: "text-[17px] md:text-[19px]" }
+        : { logo: 72, text: "text-[28px] md:text-[40px] lg:text-[48px]" };
+    return (
+      <Link href={basePrefix} className="inline-flex items-center gap-3 md:gap-4">
+        <Image
+          src="/logo.png"
+          alt={`${site.name} logo`}
+          width={dims.logo * 2}
+          height={dims.logo * 2}
+          priority
+          className="object-contain"
+          style={{ width: dims.logo, height: dims.logo }}
+        />
+        <span lang="en" className={`font-logo whitespace-nowrap uppercase text-[#F3F4F6] ${dims.text}`}>
+          {site.name}
+        </span>
+      </Link>
+    );
+  };
+
   return (
     <header className="w-full bg-navy">
-      {/* ============================= */}
-      {/* MOBILE BAR (logo + hamburger) */}
-      {/* ============================= */}
+      {/* MOBILE */}
       <div className="md:hidden">
         <div className="flex items-center justify-between border-b border-gold-soft bg-navy-deep px-4 py-3">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/logo.png" alt={site.name} width={44} height={44} className="h-11 w-11 object-contain" priority />
-            <div className="leading-tight">
-              <div className="font-serif text-[15px] font-bold uppercase tracking-[0.08em] text-[#F3F4F6]">
-                The Political
-              </div>
-              <div className="font-serif text-[15px] font-bold uppercase tracking-[0.08em] text-gold -mt-0.5">
-                Review
-              </div>
-            </div>
-          </Link>
-
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <button
-                aria-label="Open menu"
-                className="border border-gold-soft bg-navy-card p-2 text-gold transition-colors hover:border-gold"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[86%] max-w-sm border-l border-gold-soft bg-navy-deep p-0 text-[#F3F4F6]"
-            >
-              <div className="flex items-center justify-between border-b border-gold-soft px-5 py-4">
-                <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2">
-                  <Image src="/logo.png" alt={site.name} width={36} height={36} className="h-9 w-9 object-contain" />
-                  <span className="font-serif text-sm font-bold uppercase tracking-[0.12em] text-gold">
-                    Menu
-                  </span>
-                </Link>
-                <button onClick={() => setOpen(false)} aria-label="Close menu" className="text-muted-km hover:text-gold">
-                  <X className="h-5 w-5" />
+          <Brand size="sm" />
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <button aria-label="Open menu" className="border border-gold-soft bg-navy-card p-2 text-gold">
+                  <Menu className="h-5 w-5" />
                 </button>
-              </div>
-
-              <nav className="flex flex-col py-4">
-                {navLinks.map((l) => {
-                  const active = isActive(l.href);
-                  return (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={() => setOpen(false)}
-                      className={`relative flex items-center justify-between border-l-[3px] px-6 py-4 text-sm font-medium uppercase tracking-[0.22em] transition-colors ${
-                        active
-                          ? "border-gold bg-navy-card text-gold"
-                          : "border-transparent text-secondary hover:text-gold"
-                      }`}
-                    >
-                      {l.label}
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-2 border-t border-gold-soft px-6 py-5">
-                <div className="eyebrow mb-3">Sections</div>
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs uppercase tracking-[0.2em] text-secondary">
-                  {topBarLinks.map((l) => (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={() => setOpen(false)}
-                      className="hover:text-gold"
-                    >
-                      {l.label}
-                    </Link>
-                  ))}
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[86%] max-w-sm border-l border-gold-soft bg-navy-deep p-0 text-[#F3F4F6]">
+                <div className="flex items-center justify-between border-b border-gold-soft px-5 py-4">
+                  <Link href={basePrefix} onClick={() => setOpen(false)} className="flex items-center gap-2">
+                    <Image src="/logo.png" alt={site.name} width={72} height={72} className="h-9 w-9 object-contain" />
+                    <span className="font-serif text-sm font-bold uppercase tracking-[0.12em] text-gold">
+                      {lang === "ne" ? "मेन्यु" : "Menu"}
+                    </span>
+                  </Link>
+                  <button onClick={() => setOpen(false)} aria-label="Close menu" className="text-muted-km hover:text-gold">
+                    <X className="h-5 w-5" />
+                  </button>
                 </div>
-              </div>
-
-              <div className="border-t border-gold-soft px-6 py-5">
-                <div className="eyebrow mb-3">Follow</div>
-                <SocialIcons size={18} />
-              </div>
-            </SheetContent>
-          </Sheet>
+                <nav className="flex flex-col py-4" aria-label="Primary">
+                  {NAV.map((l) => {
+                    const active = isActive(l.path);
+                    return (
+                      <Link
+                        key={l.key}
+                        href={hrefFor(l.path)}
+                        onClick={() => setOpen(false)}
+                        className={`flex items-center border-l-[3px] px-6 py-4 nav-label transition-colors ${
+                          active
+                            ? "border-gold bg-navy-card text-gold"
+                            : "border-transparent text-secondary hover:text-gold"
+                        }`}
+                      >
+                        {l.label[lang]}
+                      </Link>
+                    );
+                  })}
+                </nav>
+                <div className="mt-2 border-t border-gold-soft px-6 py-5">
+                  <div className="eyebrow mb-3">{lang === "ne" ? "भाषा" : "Language"}</div>
+                  <LanguageSwitcher />
+                </div>
+                <div className="border-t border-gold-soft px-6 py-5">
+                  <div className="eyebrow mb-3">{lang === "ne" ? "फलो गर्नुहोस्" : "Follow"}</div>
+                  <SocialIcons size={18} />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+        <div className="bg-navy px-4 py-2 text-center">
+          <span className="text-[10px] uppercase tracking-[0.3em] text-gold">
+            {site.taglineByLang[lang]}
+          </span>
         </div>
       </div>
 
-      {/* ============================= */}
-      {/* DESKTOP / TABLET HEADER       */}
-      {/* ============================= */}
+      {/* DESKTOP */}
       <div className="hidden md:block">
-        {/* Thin dark utility bar */}
+        {/* Thin utility bar */}
         <div className="bg-navy-deep border-b border-gold-soft">
           <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-5 text-[11px] text-secondary">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 nav-label">
-              {topBarLinks.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="text-muted-km transition-colors hover:text-gold"
-                >
-                  {l.label}
+              {TOP_BAR.map((l) => (
+                <Link key={l.key} href={hrefFor(l.path)} className="text-muted-km transition-colors hover:text-gold">
+                  {l.label[lang]}
                 </Link>
               ))}
             </div>
             <div className="flex items-center gap-4">
+              <LanguageSwitcher />
+              <span className="h-3.5 w-px bg-gold/30" />
               <SocialIcons size={14} />
-              <span className="hidden h-3.5 w-px bg-gold/30 sm:block" />
-              <button aria-label="Search" className="hidden text-muted-km transition-colors hover:text-gold sm:block">
-                <Search className="h-3.5 w-3.5" />
-              </button>
+              <span className="h-3.5 w-px bg-gold/30" />
+              <button aria-label="Search" className="text-muted-km hover:text-gold"><Search className="h-3.5 w-3.5" /></button>
             </div>
           </div>
         </div>
 
-        {/* Publication header with logo */}
-        <div className="mx-auto max-w-7xl px-4 py-10 text-center md:py-12">
-          <Link href="/" className="inline-block">
-            <Image
-              src="/logo.png"
-              alt={site.name}
-              width={520}
-              height={520}
-              priority
-              className="mx-auto h-auto w-[180px] md:w-[220px] lg:w-[240px] object-contain"
-            />
-          </Link>
-          <div className="mt-5 flex items-center justify-center gap-4">
+        {/* Publication header */}
+        <div className="mx-auto max-w-7xl px-4 py-8 text-center lg:py-10">
+          <Brand size="lg" />
+          <div className="mt-4 flex items-center justify-center gap-4">
             <span className="h-px w-20 md:w-28 bg-gradient-to-r from-transparent to-[rgba(191,155,48,0.6)]" />
             <span className="text-[11px] uppercase tracking-[0.34em] text-gold">
-              {site.tagline || "Nepali Politics, Analyzed"}
+              {site.taglineByLang[lang]}
             </span>
             <span className="h-px w-20 md:w-28 bg-gradient-to-l from-transparent to-[rgba(191,155,48,0.6)]" />
           </div>
         </div>
 
-        {/* Main nav with gold underline active state */}
-        <nav className="bg-navy-deep border-y border-gold-soft">
+        {/* Main nav */}
+        <nav className="bg-navy-deep border-y border-gold-soft" aria-label="Primary">
           <div className="mx-auto max-w-7xl px-2">
             <ul className="flex flex-wrap items-stretch justify-center md:justify-start">
-              {navLinks.map((l) => {
-                const active = isActive(l.href);
+              {NAV.map((l) => {
+                const active = isActive(l.path);
                 return (
-                  <li key={l.href}>
+                  <li key={l.key}>
                     <Link
-                      href={l.href}
+                      href={hrefFor(l.path)}
                       className={`relative block px-5 py-4 nav-label transition-colors ${
                         active ? "text-gold" : "text-secondary hover:text-gold"
                       }`}
                     >
-                      {l.label}
-                      {active && (
-                        <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-gold" />
-                      )}
+                      {l.label[lang]}
+                      {active && <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-gold" />}
                     </Link>
                   </li>
                 );

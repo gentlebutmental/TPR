@@ -1,36 +1,39 @@
 import './globals.css'
-import { Inter, Playfair_Display } from 'next/font/google'
-import { site } from '@/lib/siteData'
+import { Inter, Playfair_Display, Noto_Serif_Devanagari } from 'next/font/google'
+import { site, DEFAULT_LANGUAGE } from '@/lib/siteConfig'
 
 const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-ui',
   display: 'swap',
 })
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
-  variable: '--font-serif',
+  variable: '--font-editorial',
   display: 'swap',
   weight: ['400', '500', '600', '700', '800', '900'],
 })
 
+const devanagari = Noto_Serif_Devanagari({
+  subsets: ['devanagari'],
+  variable: '--font-devanagari',
+  display: 'swap',
+  weight: ['400', '500', '600', '700', '800'],
+})
+
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
   title: {
-    default: `${site.name} — ${site.tagline}`,
+    default: site.defaultSeoTitleByLang[DEFAULT_LANGUAGE],
     template: `%s | ${site.name}`,
   },
-  description: site.description,
-  openGraph: {
-    title: site.name,
-    description: site.description,
-    type: 'website',
-  },
+  description: site.defaultSeoDescriptionByLang[DEFAULT_LANGUAGE],
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang={DEFAULT_LANGUAGE} className={`${inter.variable} ${playfair.variable} ${devanagari.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{__html:'window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);'}} />
       </head>
