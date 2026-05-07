@@ -620,3 +620,115 @@ A `homepage_config` collection in MongoDB. The admin will PUT the document;
 the public site will GET the published copy. The frontend façade remains the
 same (`homepageService` / `homepageRepository`); only the underlying
 implementation changes.
+
+
+## 13. Slice 3 — Breaking News Management
+
+### 13.1 Goal
+
+Editors must be able to publish urgent updates near the top of the homepage
+without disturbing the **homepage hero** that Slice 2 already governs.
+Breaking news is a separate, multi-item, scheduled, bilingual surface.
+
+### 13.2 Domain model
+
+```ts
+// breaking_news document
+{
+  id: string,
+  label: 'Breaking' | 'Developing' | 'Live' | 'Update',
+  priority: number,              // higher = appears first
+  isActive: boolean,
+  startsAt: ISO8601,             // required; defaults to "now"
+  endsAt: ISO8601 | null,        // optional; open-ended if null
+  linkedArticleId: string | null,
+  externalUrl: string,           // optional fallback
+  translations: {
+    ne: { title, summary, linkLabel, publishStatus },
+    en: { title, summary, linkLabel, publishStatus },
+  },
+  createdAt: ISO8601,
+  updatedAt: ISO8601,
+}
+```
+
+### 13.3 Visibility rule (sacred)
+
+A breaking item appears on `/[lang]` if and only if **all** are true:
+
+1. `isActive === true`
+2. `now` is within `[startsAt, endsAt]` (`endsAt` optional)
+3. `translations[lang].publishStatus === "published"`
+4. `translations[lang].title` is non-empty
+
+If `linkedArticleId` is set, the link target uses the article's
+language-specific slug **only** when that translation is published; otherwise
+it falls back to `externalUrl`. If neither is usable, the item still renders
+as a non-clickable update — its content is still informative.
+
+### 13.4 Public surface — `BreakingNewsStrip`
+
+- Lives **between** the site header and the homepage hero.
+- Mobile: horizontally scroll-snap cards (no horizontal page overflow).
+- Desktop: a thin premium strip with a "Breaking news" group label and
+  left/right scroll buttons when more than one item is present.
+- `Live` items show a subtle pulse on the dot; `Breaking` shows the flame
+  icon. Animation is restrained — no marquee or auto-scroll.
+- Strip auto-refreshes every 60 s so time-windowed items expire even on
+  long-lived tabs.
+- When zero items qualify, the strip renders nothing at all (no empty
+  heading, no whitespace).
+
+### 13.5 Admin surface — `/admin/breaking-news`
+
+Editorial workflow:
+
+1. **List view** with filters (label, active state, NE status, EN status,
+   free-text search). Inline "Active/Inactive" pill toggles state with one
+   click. "Reset to seed" clears the localStorage overlay.
+2. **Create / edit form** with the same step pattern as the article
+   editor:
+   - **Step 1 Setup**: Label, Priority, Active, Starts at, Ends at.
+   - **Step 2 Link target**: optional linked article selector (with NE/EN
+     status chips and "link will be hidden in NE/EN" warnings) plus an
+     optional External URL. Article wins when published in that language;
+     external URL is the fallback.
+   - **Steps 3 & 4 Bilingual content**: title, summary, link label, status
+     per language. Status select uses editor-friendly labels.
+   - **Sticky bottom bar**: Save draft, Publish/Unpublish NE, Publish/Unpublish
+     EN, Delete (confirm).
+3. **Date pickers** reuse the `DateTimePicker` from Slice 1 (date+time
+   inputs, *Publish now*, Nepal Time label). ISO-8601 with `+05:45`
+   continues to be the canonical storage format.
+
+### 13.6 Relationship with Homepage Curation (Slice 2)
+
+- Breaking News and Homepage Curation are **independent**.
+- The homepage hero is governed by `/admin/homepage` — Slice 2's source of
+  truth — and is **not** affected by breaking items.
+- A breaking item may *link to* the same article that is the hero; that's a
+  presentational choice, not a placement override.
+- If no breaking item is publicly visible, the strip disappears entirely;
+  there is no fallback to the article-level `isBreaking` flag (Slice 1's
+  flag now serves only as historical metadata + filter help inside the
+  curation pickers).
+
+### 13.7 Prototype persistence
+
+- LocalStorage key: `tpr_breaking_news_overlay_v1`.
+- Repository layer parallels articles and homepage exactly so the future
+  FastAPI/Mongo adapter can swap in without UI changes.
+- Production collection: `breaking_news` (see backend-implementation-guide
+  §10 and api-contract §9).
+
+### 13.8 SEO / AEO
+
+- The strip is rendered as normal page content; no separate SEO route.
+- Sitemap, hreflang, canonical, Open Graph, robots.txt — unchanged.
+- Admin pages remain `noindex,nofollow` and excluded from the sitemap.
+
+### 13.9 Out of scope for Slice 3
+
+Real backend, MongoDB, real auth, marketing banners, live video, government
+promises tracker, n8n, RAG, Facebook API. Carrying forward in the roadmap.
+

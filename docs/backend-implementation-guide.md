@@ -657,3 +657,78 @@ from `articles.translations[lang].publishStatus` at read time.
 - `editor` and `admin` may PUT the config.
 - Public reads (`GET /api/public/homepage-config`) require no auth.
 
+
+
+## 10. Slice 3 addendum — `breaking_news` collection
+
+### 10.1 Collection shape (MongoDB)
+
+```ts
+// collection: breaking_news
+{
+  _id: ObjectId,
+  id: string,                         // editor-friendly slug; unique
+  label: "Breaking" | "Developing" | "Live" | "Update",
+  priority: number,                   // higher first
+  isActive: boolean,
+  startsAt: ISODate,
+  endsAt: ISODate | null,
+  linkedArticleId: ObjectId | string | null,
+  externalUrl: string,
+  translations: {
+    ne: { title: string, summary: string, linkLabel: string,
+          publishStatus: "published" | "draft" | "missing" },
+    en: { title: string, summary: string, linkLabel: string,
+          publishStatus: "published" | "draft" | "missing" },
+  },
+  createdAt: ISODate,
+  updatedAt: ISODate,
+  updatedBy: ObjectId | null,
+}
+```
+
+### 10.2 Indexes
+
+- `{ id: 1 }` unique
+- `{ isActive: 1, startsAt: -1, priority: -1 }` — drives the public ribbon
+  query
+- `{ "translations.ne.publishStatus": 1, isActive: 1 }`
+- `{ "translations.en.publishStatus": 1, isActive: 1 }`
+
+### 10.3 Public ribbon query
+
+```js
+db.breaking_news.find({
+  isActive: true,
+  startsAt: { $lte: now },
+  $or: [{ endsAt: null }, { endsAt: { $gte: now } }],
+  [`translations.${lang}.publishStatus`]: "published",
+  [`translations.${lang}.title`]: { $exists: true, $ne: "" },
+}).sort({ priority: -1, startsAt: -1 }).limit(8);
+```
+
+### 10.4 Validation rules (server parity)
+
+- `label` ∈ enum.
+- `priority` is an integer (clamp suggestion: `[-100, 200]`).
+- `startsAt` required; if `endsAt` is provided it must be strictly after
+  `startsAt`.
+- `externalUrl` must be empty or start with `http://` / `https://`.
+- For any translation with `publishStatus === "published"`, `title` is
+  required.
+- `id` is unique per collection.
+
+### 10.5 Resolver service
+
+`breaking_news_service.resolve(lang, now)` mirrors
+`/lib/services/breakingNewsService.js#resolveBreakingStrip` exactly — same
+sort order, same fallback for the link target. The frontend façade can be
+swapped for a HTTP client without behavioural change.
+
+### 10.6 Roles
+
+- `editor` may CRUD breaking items.
+- `admin` may additionally hard-delete (vs the prototype's soft-delete via
+  overlay tombstones).
+- Public reads do not require auth.
+

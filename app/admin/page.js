@@ -124,6 +124,9 @@ export default function AdminDashboardPage() {
             <Link href="/admin/homepage" className="btn-ghost-gold inline-flex items-center gap-2 px-4 py-2 text-xs">
               <Star className="h-3.5 w-3.5" /> Curate homepage
             </Link>
+            <Link href="/admin/breaking-news" className="btn-ghost-gold inline-flex items-center gap-2 px-4 py-2 text-xs">
+              <Megaphone className="h-3.5 w-3.5" /> Breaking news
+            </Link>
             <Link href="/admin/articles" className="btn-ghost-gold inline-flex items-center gap-2 px-4 py-2 text-xs">
               <FileText className="h-3.5 w-3.5" /> Manage articles
             </Link>
@@ -230,7 +233,6 @@ export default function AdminDashboardPage() {
             <div className="border border-gold-soft bg-navy-card p-6">
               <h3 className="font-serif text-xl font-bold">Coming soon</h3>
               <ul className="mt-4 space-y-2 text-sm text-secondary">
-                <li className="flex items-center gap-2"><Megaphone className="h-4 w-4 text-gold" /> Breaking banner controls</li>
                 <li className="flex items-center gap-2"><Facebook className="h-4 w-4 text-gold" /> Facebook performance</li>
                 <li className="flex items-center gap-2"><Users className="h-4 w-4 text-gold" /> Editorial team & roles</li>
                 <li className="flex items-center gap-2"><SettingsIcon className="h-4 w-4 text-gold" /> Site settings editor</li>

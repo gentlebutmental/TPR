@@ -715,3 +715,95 @@ Today: `homepageRepository` → `mockHomepageRepository` (seed + localStorage).
 Tomorrow: `homepageRepository` → `httpHomepageRepository` (calls the three
 endpoints above). The façade is the only thing that changes.
 
+
+
+## 9. Slice 3 addendum — Breaking News endpoints
+
+> Status: contract only. Implemented client-side via
+> `/lib/services/breakingNewsService.js` against a localStorage-backed mock.
+> The shapes below are what the future FastAPI backend MUST return so the
+> frontend façade can be swapped without UI changes.
+
+### 9.1 `GET /api/public/breaking-news?lang=ne|en`
+
+Read-only, public, no auth. Returns the resolved breaking strip for the
+requested language. The server applies the visibility rule.
+
+**Response (200)**
+
+```jsonc
+{
+  "lang": "ne",
+  "items": [
+    {
+      "id": "br-federal-reform-update",
+      "label": "Breaking",
+      "priority": 100,
+      "title": "...",
+      "summary": "...",
+      "linkLabel": "...",
+      "href": "/ne/articles/...",  // already language-aware
+      "isExternal": false,
+      "startsAt": "2025-06-18T08:30:00+05:45",
+      "updatedAt": "2025-06-18T08:30:00+05:45"
+    }
+  ]
+}
+```
+
+`Cache-Control: public, max-age=30, stale-while-revalidate=60`. Breaking
+news propagates fast.
+
+### 9.2 `GET /api/admin/breaking-news`
+
+**Auth**: Bearer JWT, role `editor` or `admin`.
+
+```jsonc
+{
+  "items": [ /* raw breaking_news document */ ],
+  "warnings": [
+    { "id": "br-foo", "field": "linkedArticleId",
+      "issue": "article_not_found" | "ne_not_published" | "en_not_published" }
+  ]
+}
+```
+
+`Cache-Control: no-store`.
+
+### 9.3 `POST /api/admin/breaking-news`
+
+Creates a new item. Body matches the document shape (excluding `_id`,
+`createdAt`, `updatedAt`, `updatedBy` — server-set). Server validates per
+backend-implementation-guide §10.4. Returns the persisted document plus
+warnings.
+
+### 9.4 `GET /api/admin/breaking-news/{id}`
+
+Returns one document with its warnings.
+
+### 9.5 `PUT /api/admin/breaking-news/{id}`
+
+Updates the document. Same validation as POST. Returns the persisted
+document plus warnings.
+
+### 9.6 `DELETE /api/admin/breaking-news/{id}`
+
+**Auth**: Bearer JWT, role `editor` (soft-delete by setting
+`isActive=false`) or `admin` (hard delete from the collection). The
+prototype's soft-delete via overlay tombstones is functionally equivalent
+to the editor flow.
+
+### 9.7 Errors
+
+- `400` — validation failure
+  `{ "code": "validation_error", "errors": [...] }`
+- `401/403` — auth/role mismatch
+- `404` — id not found
+
+### 9.8 Frontend swap-in plan
+
+Today: `breakingNewsRepository → mockBreakingNewsRepository` (seed +
+localStorage). Tomorrow: `breakingNewsRepository → httpBreakingNewsRepository`
+(thin client over the six endpoints above). The façade is the only swap; UI
+and `breakingNewsService` remain unchanged.
+

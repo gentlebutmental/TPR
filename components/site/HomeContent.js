@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Flame, ArrowRight, Facebook } from 'lucide-react';
+import { ArrowRight, Facebook } from 'lucide-react';
 import ArticleCard from '@/components/site/ArticleCard';
 import FormattedDate from '@/components/site/FormattedDate';
+import BreakingNewsStrip from '@/components/site/BreakingNewsStrip';
+import { resolveBreakingStrip } from '@/lib/services/breakingNewsService';
 import { getCategory } from '@/lib/categories';
 import { langPath } from '@/lib/seo';
 import { site } from '@/lib/siteConfig';
@@ -215,22 +217,9 @@ export default function HomeContent({ lang, initial }) {
 
   return (
     <>
-      {/* Breaking ribbon — derived from the resolved hero */}
-      {hero?.isBreaking && getTranslation(hero, lang) && (
-        <div className="bg-navy-deep">
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 text-xs">
-            <span className="flex items-center gap-1.5 bg-red-700 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-              <Flame className="h-3 w-3" /> {t.breaking}
-            </span>
-            <Link
-              href={langPath(lang, `articles/${getTranslation(hero, lang).slug}`)}
-              className="truncate text-zinc-200 hover:text-gold"
-            >
-              {getTranslation(hero, lang).title}
-            </Link>
-          </div>
-        </div>
-      )}
+      {/* Breaking news strip — driven by /admin/breaking-news.
+          Renders nothing when no item is active+published in this lang. */}
+      <BreakingNewsStrip lang={lang} initialItems={initial?.breakingItems || []} />
 
       <div className="mx-auto max-w-7xl px-4 py-10">
         {order.map((key) => {
