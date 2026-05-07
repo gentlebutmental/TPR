@@ -1,8 +1,13 @@
 import { notFound } from "next/navigation";
 import { getCategory, VALID_CATEGORY_SLUGS } from "@/lib/categories";
-import { getCategoryMetadata } from "@/lib/seo";
+import { getCategoryMetadata, langPath } from "@/lib/seo";
 import { LANGUAGES, isValidLang } from "@/lib/siteConfig";
 import { listPublishedByCategory } from "@/lib/services/articleService";
+import {
+  buildCollectionPageJsonLd,
+  buildBreadcrumbJsonLd,
+  jsonLdString,
+} from "@/lib/jsonld";
 import CategoryContent from "@/components/site/CategoryContent";
 
 export function generateStaticParams() {
@@ -22,13 +27,41 @@ export async function generateMetadata({ params }) {
 export default function CategoryPage({ params }) {
   const { lang, category } = params;
   if (!isValidLang(lang)) notFound();
-  if (!getCategory(category)) notFound();
+  const cat = getCategory(category);
+  if (!cat) notFound();
+
+  // Seed-only articles for this category (server snapshot — SEO-safe).
+  const articles = listPublishedByCategory(lang, category);
+
+  const collectionLd = buildCollectionPageJsonLd({
+    lang,
+    category,
+    articles,
+  });
+  const breadcrumbLd = buildBreadcrumbJsonLd([
+    { name: lang === "ne" ? "गृहपृष्ठ" : "Home", url: langPath(lang, "") },
+    { name: cat.labels[lang], url: langPath(lang, cat.slug) },
+  ]);
 
   const initial = {
-    publishedByLang: {
-      [lang]: listPublishedByCategory(lang, category),
-    },
+    publishedByLang: { [lang]: articles },
   };
 
-  return <CategoryContent lang={lang} category={category} initial={initial} />;
+  return (
+    <>
+      {collectionLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(collectionLd) }}
+        />
+      )}
+      {breadcrumbLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbLd) }}
+        />
+      )}
+      <CategoryContent lang={lang} category={category} initial={initial} />
+    </>
+  );
 }

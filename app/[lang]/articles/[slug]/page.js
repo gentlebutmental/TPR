@@ -1,11 +1,17 @@
 import { isValidLang } from "@/lib/siteConfig";
-import { getArticleMetadata, getLocalizedMetadata } from "@/lib/seo";
+import { getArticleMetadata, getLocalizedMetadata, langPath, absoluteUrl } from "@/lib/seo";
 import { SEED_ARTICLES } from "@/lib/repositories/seedArticles";
 import {
   hasPublishedTranslation,
   getTranslation,
   getArticleBySlug,
 } from "@/lib/services/articleService";
+import { getCategory } from "@/lib/categories";
+import {
+  buildNewsArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  jsonLdString,
+} from "@/lib/jsonld";
 import ArticleResolver from "@/components/site/ArticleResolver";
 import { notFound } from "next/navigation";
 
@@ -38,7 +44,49 @@ export async function generateMetadata({ params }) {
 export default function ArticleDetailPage({ params }) {
   const { lang, slug } = params;
   if (!isValidLang(lang)) notFound();
-  // Don't 404 here — the client resolver will display the article
-  // (including admin-created/edited ones) or render a 404 view.
-  return <ArticleResolver lang={lang} slug={slug} />;
+
+  // Server-side: only emit JSON-LD when we have a real, published seed article.
+  // Admin-created/edited articles get rendered by the client resolver and
+  // are intentionally excluded from server-rendered structured data.
+  const article = getArticleBySlug(lang, slug);
+  const seedHasArticle =
+    article && SEED_ARTICLES.some((a) => a.id === article.id);
+
+  let articleLd = null;
+  let breadcrumbLd = null;
+  if (seedHasArticle && hasPublishedTranslation(article, lang)) {
+    articleLd = buildNewsArticleJsonLd(article, lang);
+    const cat = getCategory(article.category);
+    const t = getTranslation(article, lang);
+    breadcrumbLd = buildBreadcrumbJsonLd([
+      {
+        name: lang === "ne" ? "गृहपृष्ठ" : "Home",
+        url: langPath(lang, ""),
+      },
+      cat
+        ? { name: cat.labels[lang], url: langPath(lang, cat.slug) }
+        : null,
+      { name: t.title, url: langPath(lang, `articles/${t.slug}`) },
+    ].filter(Boolean));
+  }
+
+  return (
+    <>
+      {articleLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(articleLd) }}
+        />
+      )}
+      {breadcrumbLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbLd) }}
+        />
+      )}
+      {/* Don't 404 here — the client resolver will display the article
+          (including admin-created/edited ones) or render a 404 view. */}
+      <ArticleResolver lang={lang} slug={slug} />
+    </>
+  );
 }

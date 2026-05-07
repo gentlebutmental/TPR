@@ -732,3 +732,116 @@ Editorial workflow:
 Real backend, MongoDB, real auth, marketing banners, live video, government
 promises tracker, n8n, RAG, Facebook API. Carrying forward in the roadmap.
 
+
+
+## 14. Slice 4 — SEO / AEO / Crawlability Hardening Pass
+
+Implemented June 2025. Strictly frontend/public-surface hardening — no
+FastAPI, no MongoDB, no auth changes, no backend work. This slice prepares
+the prototype to be safely indexed by search engines and shared on
+Facebook before any production backend is wired.
+
+### 14.1 Localized metadata (`lib/seo.js`)
+
+- `getLocalizedMetadata`, `getCategoryMetadata` and `getArticleMetadata`
+  emit per-language `<title>`, `<meta name="description">`, canonical URL,
+  Open Graph and Twitter card.
+- Open Graph images carry `width=1200`, `height=630` and a localized
+  `og:image:alt` (article alt text in the requested language; site-default
+  for static pages).
+- `og:locale` is set to `ne_NP` / `en_US`. `og:locale:alternate` is added
+  ONLY when an alternate-language version actually exists.
+- Twitter card is `summary_large_image`. When `site.twitterHandle` is set,
+  `twitter:site` and `twitter:creator` are emitted.
+
+### 14.2 Hreflang correctness (the visibility rule remains sacred)
+
+- Static, mirrored pages (`/`, `/national`, `/international`, `/sports`,
+  `/contact`, `/editors-desk`) emit `ne`, `en` and `x-default`
+  alternates.
+- Article pages emit `ne` always (self), and the alternate language ONLY
+  when its translation has `publishStatus === "published"`. NE-only or
+  EN-only articles do NOT emit a fake hreflang for the missing language.
+- `x-default` for articles points at the DEFAULT_LANGUAGE (NE) variant
+  when available, otherwise at the published language's URL.
+
+### 14.3 Structured data (`lib/jsonld.js`)
+
+JSON-LD builders only emit fields with concrete values — no fake or
+placeholder data.
+
+- **Organization** (`NewsMediaOrganization`) injected on every public
+  page via `[lang]/layout.js`. Includes name, alternate Nepali name,
+  URL, logo (using `site.defaultOgImage` until a dedicated logo asset
+  ships — see §14.7), `sameAs` links, founder, email, address.
+- **WebSite** also in `[lang]/layout.js`, language-scoped.
+- **NewsArticle** rendered server-side on `/[lang]/articles/[slug]` ONLY
+  for SEED articles whose translation is published. Includes
+  `mainEntityOfPage`, `headline`, `description`, `inLanguage`,
+  `articleSection`, `keywords`, `datePublished`, `dateModified`, image
+  with caption, `author` and `publisher` reference. Admin-created /
+  edited articles (which exist only in the editor's localStorage) are
+  intentionally excluded from server-rendered structured data.
+- **BreadcrumbList** injected on category and article pages.
+- **CollectionPage** injected on category pages with up to 10
+  `hasPart` `NewsArticle` items linking back to live URLs.
+
+### 14.4 Sitemap & robots
+
+- `app/sitemap.js` is **server-only** and reads exclusively from
+  `SEED_ARTICLES`. LocalStorage admin overlays are NEVER reflected in
+  the sitemap (the prototype's overlays live only in the editor's
+  browser; the production sitemap will read from MongoDB once the
+  FastAPI backend lands).
+- Per-language, published-only article URLs are emitted; drafts and
+  missing translations are excluded.
+- Static pages carry sane `priority` and `changeFrequency` values.
+  Featured published articles are bumped to `priority=0.9`.
+- `robots.txt` disallows `/admin`, `/admin/`, `/admin/*`, `/api`,
+  `/api/`, `/api/*`, and `*?preview=*`. Sitemap pointer is included.
+- `/admin` pages send `noindex, nofollow` via the admin layout's
+  metadata (defence in depth against accidental indexing).
+
+### 14.5 AEO content & accessibility
+
+- Each category page renders an editorial intro paragraph (NE + EN)
+  above the grid. Copy lives in `lib/categoryIntros.js` and is short,
+  natural and non-keyword-stuffed.
+- Article excerpts continue to render prominently below the headline
+  (existing behaviour, kept intact).
+- All `<img>` elements use language-specific `alt` text from
+  `translations[lang].imageAlt` with a fall-back to the headline.
+- Skip-to-content link added to `[lang]/layout.js` for keyboard users.
+- ARIA landmarks: `<main id="main-content">`, `<nav aria-label>` on
+  category quick-filter, `<header>` on category intro block. The
+  `Header` component already has `aria-label` on its primary nav.
+- `<html lang>` is correct: root layout uses `headers().get("x-pathname")`
+  to set the right language; the `LangSync` client component then
+  syncs it on hydration if needed.
+
+### 14.6 Behaviour preserved
+
+- The per-language visibility rule remains sacred — only translations
+  with `publishStatus === "published"` appear publicly, in
+  hreflang, in the sitemap, or in JSON-LD.
+- Slices 0–3 (bilingual routing, article workflow, homepage curation,
+  breaking news) are unchanged.
+- No URLs were renamed; no public route was removed.
+
+### 14.7 Production follow-ups
+
+- Replace `site.defaultOgImage` (currently `/images/hero.jpg`) with a
+  dedicated 1200×630 publisher logo for `Organization` / `NewsArticle`
+  schema once the brand team supplies one.
+- Wire a Twitter / X handle into `site.twitterHandle` so
+  `twitter:site` and `twitter:creator` populate.
+- Once the FastAPI/Mongo backend ships, switch `app/sitemap.js` from
+  `SEED_ARTICLES` to a service call that reads the live database and
+  honours the same per-language visibility rule.
+- Generate per-language RSS / Atom feeds from the same data source.
+
+### 14.8 Out of scope for Slice 4
+
+FastAPI, MongoDB, auth, search wiring, marketing banners, live video,
+government promises tracker, real Facebook auto-posting. Tracked in
+the roadmap.

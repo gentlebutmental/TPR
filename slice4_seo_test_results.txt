@@ -1,0 +1,173 @@
+
+[94m======================================================================[0m
+[94mSlice 4 — SEO / AEO / Crawlability Verification[0m
+[94mTesting against: http://localhost:3000[0m
+[94m======================================================================[0m
+
+
+[93m======================================================================[0m
+[93mA. SITEMAP (/sitemap.xml)[0m
+[93m======================================================================[0m
+[92m✓ PASS[0m: Sitemap returns 200
+[92m✓ PASS[0m: Sitemap is valid XML
+[94mℹ INFO[0m: Total URLs in sitemap: 23
+[92m✓ PASS[0m: Sitemap includes /ne
+[92m✓ PASS[0m: Sitemap includes /en
+[92m✓ PASS[0m: Sitemap includes /ne/national
+[92m✓ PASS[0m: Sitemap includes /en/national
+[92m✓ PASS[0m: Sitemap includes /ne/international
+[92m✓ PASS[0m: Sitemap includes /en/international
+[92m✓ PASS[0m: Sitemap includes /ne/sports
+[92m✓ PASS[0m: Sitemap includes /en/sports
+[92m✓ PASS[0m: Sitemap includes /ne/contact
+[92m✓ PASS[0m: Sitemap includes /en/contact
+[92m✓ PASS[0m: Sitemap includes /ne/editors-desk
+[92m✓ PASS[0m: Sitemap includes /en/editors-desk
+[92m✓ PASS[0m: Sitemap includes /ne/articles/nijamati-sewa-sudhar-samayatalika
+[92m✓ PASS[0m: Sitemap includes /en/articles/public-service-reform-timeline
+[92m✓ PASS[0m: Sitemap includes /ne/articles/cricket-team-t20-tayari
+[92m✓ PASS[0m: Sitemap includes /ne/articles/budget-bahas-pratipakh-prashna
+[92m✓ PASS[0m: Sitemap includes /ne/articles/kshetriya-kutaniti-punarvalokan
+[92m✓ PASS[0m: Sitemap includes /ne/articles/monsoon-bipad-tayari-pradesh-asaman
+[92m✓ PASS[0m: Sitemap includes /ne/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti
+[92m✓ PASS[0m: Sitemap correctly excludes draft: saff-tayari
+[92m✓ PASS[0m: Sitemap correctly excludes draft: saff-prep-coach
+[92m✓ PASS[0m: Sitemap correctly excludes draft: monsoon-preparedness-uneven
+[92m✓ PASS[0m: Sitemap does NOT contain /admin URLs
+[92m✓ PASS[0m: Sitemap entries have <lastmod>
+[92m✓ PASS[0m: Sitemap entries have <changefreq>
+[92m✓ PASS[0m: Sitemap entries have <priority>
+[94mℹ INFO[0m: NE article URLs: 6
+[94mℹ INFO[0m: EN article URLs: 4
+[92m✓ PASS[0m: Sitemap has 6 NE article URLs (expected)
+[92m✓ PASS[0m: Sitemap has 4 EN article URLs (expected)
+
+[93m======================================================================[0m
+[93mB. ROBOTS (/robots.txt)[0m
+[93m======================================================================[0m
+[92m✓ PASS[0m: Robots.txt returns 200
+[92m✓ PASS[0m: Robots.txt disallows /admin
+[92m✓ PASS[0m: Robots.txt disallows /api
+[92m✓ PASS[0m: Robots.txt disallows ?preview=
+[92m✓ PASS[0m: Robots.txt has Sitemap pointer to /sitemap.xml
+
+[93m======================================================================[0m
+[93mC. /admin (HTML with noindex)[0m
+[93m======================================================================[0m
+[92m✓ PASS[0m: /admin returns 200
+[92m✓ PASS[0m: /admin contains noindex, nofollow meta tag
+
+[93m======================================================================[0m
+[93mD. HREFLANG & CANONICAL CORRECTNESS (SACRED RULE)[0m
+[93m======================================================================[0m
+[94mℹ INFO[0m: 
+Testing /ne homepage: /ne
+[92m✓ PASS[0m: Canonical correct: https://influence-hub-93.preview.emergentagent.com/ne
+[92m✓ PASS[0m: Hreflang ne correct: https://influence-hub-93.preview.emergentagent.com/ne
+[92m✓ PASS[0m: Hreflang en correct: https://influence-hub-93.preview.emergentagent.com/en
+[92m✓ PASS[0m: Hreflang x-default correct: https://influence-hub-93.preview.emergentagent.com/ne
+[94mℹ INFO[0m: 
+Testing /en homepage: /en
+[92m✓ PASS[0m: Canonical correct: https://influence-hub-93.preview.emergentagent.com/en
+[92m✓ PASS[0m: Hreflang ne correct: https://influence-hub-93.preview.emergentagent.com/ne
+[92m✓ PASS[0m: Hreflang en correct: https://influence-hub-93.preview.emergentagent.com/en
+[92m✓ PASS[0m: Hreflang x-default correct: https://influence-hub-93.preview.emergentagent.com/ne
+[94mℹ INFO[0m: 
+Testing /ne/national category: /ne/national
+[92m✓ PASS[0m: Canonical correct: https://influence-hub-93.preview.emergentagent.com/ne/national
+[92m✓ PASS[0m: Hreflang ne correct: https://influence-hub-93.preview.emergentagent.com/ne/national
+[92m✓ PASS[0m: Hreflang en correct: https://influence-hub-93.preview.emergentagent.com/en/national
+[92m✓ PASS[0m: Hreflang x-default correct: https://influence-hub-93.preview.emergentagent.com/ne/national
+[94mℹ INFO[0m: 
+Testing Bilingual article (NE): /ne/articles/nijamati-sewa-sudhar-samayatalika
+[92m✓ PASS[0m: Canonical correct: https://influence-hub-93.preview.emergentagent.com/ne/articles/nijamati-sewa-sudhar-samayatalika
+[92m✓ PASS[0m: Hreflang ne correct: https://influence-hub-93.preview.emergentagent.com/ne/articles/nijamati-sewa-sudhar-samayatalika
+[92m✓ PASS[0m: Hreflang en correct: https://influence-hub-93.preview.emergentagent.com/en/articles/public-service-reform-timeline
+[92m✓ PASS[0m: Hreflang x-default correct: https://influence-hub-93.preview.emergentagent.com/ne/articles/nijamati-sewa-sudhar-samayatalika
+[94mℹ INFO[0m: 
+Testing NE-ONLY article (SACRED TEST - no fake hreflang): /ne/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti
+[92m✓ PASS[0m: Canonical correct: https://influence-hub-93.preview.emergentagent.com/ne/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti
+[92m✓ PASS[0m: Hreflang ne correct: https://influence-hub-93.preview.emergentagent.com/ne/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti
+[92m✓ PASS[0m: SACRED TEST PASSED: No fake hreflang for NE-only article
+
+[93m======================================================================[0m
+[93mE. OPEN GRAPH + TWITTER (FACEBOOK-FIRST)[0m
+[93m======================================================================[0m
+[94mℹ INFO[0m: 
+Testing /ne homepage OG/Twitter tags
+[92m✓ PASS[0m: /ne homepage has og:title (Devanagari title)
+[92m✓ PASS[0m: /ne homepage has og:description (Devanagari description)
+[92m✓ PASS[0m: /ne homepage has og:url (canonical URL)
+[92m✓ PASS[0m: /ne homepage has og:site_name (site name)
+[92m✓ PASS[0m: /ne homepage has og:locale (ne_NP)
+[92m✓ PASS[0m: /ne homepage has og:image (image URL)
+[92m✓ PASS[0m: /ne homepage has og:image:width (1200)
+[92m✓ PASS[0m: /ne homepage has og:image:height (630)
+[92m✓ PASS[0m: /ne homepage has og:image:alt (image alt text)
+[92m✓ PASS[0m: /ne homepage has og:locale:alternate (en_US)
+[92m✓ PASS[0m: /ne homepage has og:type (website)
+[92m✓ PASS[0m: /ne homepage has twitter:card (summary_large_image)
+[92m✓ PASS[0m: /ne homepage has twitter:title (title)
+[92m✓ PASS[0m: /ne homepage has twitter:description (description)
+[92m✓ PASS[0m: /ne homepage has twitter:image (image)
+[94mℹ INFO[0m: 
+Testing /ne/articles/nijamati-sewa-sudhar-samayatalika OG tags
+[92m✓ PASS[0m: Article has og:type=article
+[92m✓ PASS[0m: Article has article:published_time
+[92m✓ PASS[0m: Article has article:modified_time
+[92m✓ PASS[0m: Article has article:section
+[92m✓ PASS[0m: Article has article:tag
+[94mℹ INFO[0m: 
+Testing /ne/national category OG tags
+[92m✓ PASS[0m: Category has og:type=website
+
+[93m======================================================================[0m
+[93mF. JSON-LD STRUCTURED DATA[0m
+[93m======================================================================[0m
+[94mℹ INFO[0m: 
+Testing /ne homepage JSON-LD
+[94mℹ INFO[0m: Found 2 JSON-LD blocks
+[92m✓ PASS[0m: /ne has Organization JSON-LD
+[92m✓ PASS[0m: /ne has WebSite JSON-LD
+[94mℹ INFO[0m: 
+Testing /ne/national category JSON-LD
+[92m✓ PASS[0m: /ne/national has CollectionPage JSON-LD
+[92m✓ PASS[0m: CollectionPage has inLanguage=ne-NP
+[92m✓ PASS[0m: /ne/national has BreadcrumbList JSON-LD
+[92m✓ PASS[0m: BreadcrumbList has 2 items (≥2)
+[94mℹ INFO[0m: 
+Testing /ne/articles/nijamati-sewa-sudhar-samayatalika JSON-LD
+[92m✓ PASS[0m: Article has NewsArticle JSON-LD
+[92m✓ PASS[0m: NewsArticle has inLanguage
+[92m✓ PASS[0m: NewsArticle has datePublished
+[92m✓ PASS[0m: NewsArticle has dateModified
+[92m✓ PASS[0m: NewsArticle has image
+[92m✓ PASS[0m: NewsArticle has publisher
+[92m✓ PASS[0m: NewsArticle has inLanguage=ne-NP
+[92m✓ PASS[0m: NewsArticle image has caption
+[92m✓ PASS[0m: Article has BreadcrumbList JSON-LD
+[92m✓ PASS[0m: Article BreadcrumbList has 3 items (≥3)
+[94mℹ INFO[0m: 
+Validating JSON-LD syntax across all pages
+[92m✓ PASS[0m: /ne has valid JSON-LD syntax
+[92m✓ PASS[0m: /en has valid JSON-LD syntax
+[92m✓ PASS[0m: /ne/national has valid JSON-LD syntax
+[92m✓ PASS[0m: /ne/articles/nijamati-sewa-sudhar-samayatalika has valid JSON-LD syntax
+
+[93m======================================================================[0m
+[93mG. REGRESSION — SACRED VISIBILITY RULE[0m
+[93m======================================================================[0m
+[94mℹ INFO[0m: 
+Checking that draft slugs don't leak into hreflang
+[92m✓ PASS[0m: /ne does not leak draft slugs
+[92m✓ PASS[0m: /en does not leak draft slugs
+[92m✓ PASS[0m: /ne/national does not leak draft slugs
+[92m✓ PASS[0m: /ne/articles/nijamati-sewa-sudhar-samayatalika does not leak draft slugs
+[94mℹ INFO[0m: 
+Sitemap article counts verified in Section A
+[92m✓ PASS[0m: NE sitemap has 6 articles, EN has 4 (verified earlier)
+
+[92m======================================================================[0m
+[92mAll tests completed. Review results above.[0m
+[92m======================================================================[0m
+
