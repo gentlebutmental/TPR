@@ -1630,3 +1630,61 @@ agent_communication:
         - Verified via screenshots (1440×800 + 390×700) and curl: all routes 200, JSON-LD
           logo URL correct, zero console errors, no layout shift.
         - Documented in PRD §15.
+    - agent: "main"
+      message: |
+        P0 SSR FIX — Article detail pages now render full body in crawlable HTML.
+        
+        Issue (reported by user during Slice 4 verification):
+        Article detail pages were returning 200 with shell only — header, footer, JSON-LD,
+        but NO visible <article>/<h1>/body in the server-rendered HTML. Crawlers and
+        social-card scrapers saw zero article content. CRITICAL SEO/AEO regression for a
+        news portal where article pages are the most important crawlable surfaces.
+        
+        Root cause:
+        components/site/ArticleResolver.js is a 'use client' component. It had:
+            if (!hydrated) return null;
+        Initial server render produced `null` for the entire article body. The shell came
+        from layout.js + Header/Footer (server components), but the article view was empty
+        until client-side hydration set `hydrated=true`. Crawlers (which don't run JS)
+        saw no body content.
+        
+        Fix:
+        1. NEW components/site/ArticleView.js — pure server-renderable (no hooks, no
+           'use client'). Renders headline, category chip, author, published date,
+           updated date, cross-language CTA, hero image with localized alt, excerpt,
+           body paragraphs, tag chips, share row, FB caption preview, related articles.
+        2. components/site/ArticleResolver.js refactored — removed `if (!hydrated) return
+           null` bailout; now reads the live article (server seed ⊕ client overlay) on
+           every render and delegates to <ArticleView>. Subscribes to overlay changes so
+           live admin edits hot-update.
+        3. app/[lang]/articles/[slug]/page.js refactored to be a SERVER COMPONENT that:
+             - Case 1: Invalid lang → notFound()
+             - Case 2: Seed has slug + published in this lang → server-renders <ArticleView>
+                       + JSON-LD (NewsArticle + Breadcrumb). Crawlable body in HTML.
+             - Case 3: Seed has slug but draft in this lang → notFound() (real HTTP 404),
+                       unless ?preview=1 (then resolver renders).
+             - Case 4a: Slug exists in OTHER lang's translations (e.g. /en/<NE-only-slug>)
+                        → notFound() (real HTTP 404). Sacred visibility rule.
+             - Case 4b: Slug not in seed at all → defer to <ArticleResolver> (admin-overlay
+                        articles in editor's localStorage).
+        4. searchParams.preview=1 wired through page.js → ArticleView.
+        
+        Verification (curl-based, all PASS):
+        - /ne/articles/nijamati-sewa-sudhar-samayatalika              → 200 with 2341 chars
+          visible body, <article>+<h1>+hero alt, NewsArticle/BreadcrumbList/Org/Site JSON-LD.
+        - /en/articles/public-service-reform-timeline                  → 200 with 1890 chars
+          visible body, "Council of Ministers", "Singha Durbar" present.
+        - /en/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti  → 404 (NE-only slug
+          requested via /en — sacred rule honoured).
+        - /ne/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti  → 200 (NE-only
+          published) with full body.
+        - Hreflang sacred rule intact: bilingual emits ne/en/x-default; NE-only emits only ne.
+        - Sitemap: 6 NE article URLs, 4 EN article URLs (no change), drafts excluded,
+          no admin URLs.
+        - /admin still <meta name="robots" content="noindex, nofollow"/>.
+        - Tag chips render server-side (#civil-service, #reform, #singha-durbar, #federalism).
+        - Lint: clean.
+        - Browser screenshots (desktop NE + mobile EN): full article visible, no console errors.
+        
+        Documented in PRD §14.6.1 (root-cause + fix + follow-ups).
+        Slice 4 ready for re-verification.

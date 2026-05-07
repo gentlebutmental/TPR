@@ -910,3 +910,97 @@ designed.
   mark + wordmark for `og:image` defaults.
 - Generate raster sizes (192/512 PNG, ICO) from the SVG for any
   legacy clients that don't render SVG favicons.
+
+
+## 16. Slice 4 — P0 SSR Fix (Article detail pages)
+
+A P0 regression was discovered during Slice 4 verification. Article detail
+pages were returning 200 OK with the site shell (header, footer, JSON-LD)
+but NO visible `<article>` / `<h1>` / body in the server-rendered HTML.
+Crawlers and social-card scrapers saw zero article content. This is a
+critical SEO/AEO failure for a news portal whose primary crawlable
+surfaces are exactly these pages.
+
+### 16.1 Root cause
+
+`components/site/ArticleResolver.js` is a client component
+(`'use client'`). It opened with:
+
+```js
+if (!hydrated) return null;
+```
+
+The article body therefore rendered as `null` during SSR; the visible
+HTML only became populated AFTER client-side hydration set
+`hydrated=true`. Search-engine crawlers (which do not execute JavaScript
+in their primary indexing pass) saw no article content.
+
+The pattern was originally introduced to avoid hydration mismatches
+between the SSR seed snapshot and a client `localStorage`-overlaid
+version of the same article. The cure was worse than the disease.
+
+### 16.2 Fix
+
+1. **New** `components/site/ArticleView.js` — pure, server-renderable
+   (no hooks, no `'use client'`). Renders headline, category chip,
+   author, published date, updated date, bilingual cross-language CTA,
+   hero image with localized `alt`, excerpt, body paragraphs, tag
+   chips, share row, Facebook caption preview, related articles.
+2. `components/site/ArticleResolver.js` refactored — removed the
+   `return null` bailout. Now always reads the live article (server
+   seed ⊕ client overlay) and delegates rendering to `<ArticleView>`.
+   Subscribes to overlay changes so admin edits hot-update.
+3. `app/[lang]/articles/[slug]/page.js` is now a **SERVER component**
+   with strict server-side decision tree:
+    - Invalid language → `notFound()`.
+    - Seed has slug + published in this lang → server-render
+      `<ArticleView>` + `NewsArticle` + `BreadcrumbList` JSON-LD.
+      **Crawlers see the body.**
+    - Seed has slug but draft → real HTTP 404 (unless `?preview=1`,
+      in which case the resolver renders for the editor).
+    - Slug exists in the OTHER language's translations
+      (e.g. `/en/<NE-only-slug>`) → real HTTP 404.
+      The visibility rule remains sacred.
+    - Slug unknown to the seed → fall back to `<ArticleResolver>`
+      (admin-overlay articles in the editor's `localStorage`).
+4. `searchParams.preview=1` is read on the server and threaded through
+   to `<ArticleView>` for the preview banner.
+
+### 16.3 Verification
+
+All curl checks pass:
+
+| Route | Expected | Got |
+|---|---|---|
+| `/ne/articles/nijamati-sewa-sudhar-samayatalika` | 200, body in HTML | 200, 2,341 chars visible body |
+| `/en/articles/public-service-reform-timeline` | 200, body in HTML | 200, 1,890 chars visible body |
+| `/en/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti` | 404 (wrong lang) | 404 |
+| `/ne/articles/samvaidhanik-parishad-baithak-sarvocch-niyukti` | 200 (NE-only) | 200 |
+| `/ne/articles/totally-non-existent-slug` | 200 (defers to client resolver) | 200 |
+
+Other invariants confirmed:
+
+- `NewsArticle` + `BreadcrumbList` + `NewsMediaOrganization` + `WebSite`
+  JSON-LD present on all article detail pages.
+- Hreflang sacred rule: bilingual articles emit `ne`/`en`/`x-default`;
+  NE-only articles emit only `ne`.
+- Sitemap: 6 NE article URLs, 4 EN article URLs (unchanged), drafts
+  excluded, no admin URLs.
+- `/admin` still `<meta name="robots" content="noindex, nofollow">`.
+- Tag chips render server-side
+  (`#civil-service`, `#reform`, `#singha-durbar`, `#federalism`).
+- Browser smoke tests (desktop NE + mobile EN): full article visible,
+  no console errors.
+
+### 16.4 Follow-ups
+
+- Live overlay UX (low priority): admin-edited seed articles currently
+  show the seed copy in the SSR HTML; the editor's localStorage edits
+  hydrate over the top within milliseconds. This is correct for SEO
+  but means there is a brief flash of the seed copy when the editor
+  navigates to an article they have just edited. A future enhancement
+  could read the overlay during the SSR step *only when* the request
+  comes from an authenticated admin session (post-FastAPI/auth slice).
+- Once the FastAPI/Mongo backend ships, both `ArticleView` and the
+  resolver will read from the same backend; the seed/overlay split
+  goes away.
