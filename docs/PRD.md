@@ -260,7 +260,7 @@ Run on the deployed prototype (`https://influence-hub-93.preview.emergentagent.c
   LangSync.js             # Client-side <html lang> sync (a11y, secondary to middleware)
 
 /app/public/
-  logo.png                # Brand mark
+  tpr-logo.svg            # Official TPR News brand mark (transparent SVG)
   images/                 # All article hero images stored locally
 ```
 
@@ -845,3 +845,68 @@ placeholder data.
 FastAPI, MongoDB, auth, search wiring, marketing banners, live video,
 government promises tracker, real Facebook auto-posting. Tracked in
 the roadmap.
+
+
+## 15. Brand Logo Update (June 2025)
+
+The official TPR News brand mark was replaced with a new asset.
+
+### 15.1 Asset
+
+- **Path**: `/public/images/tpr-logo.svg` (also `/app/icon.svg` as the
+  browser favicon).
+- **Format**: transparent SVG (533×617). The full-canvas dark-navy
+  background rectangles that shipped with the source file were stripped
+  so the mark blends with any page colour.
+- **Alt text**: `TPR News logo` (en) / `TPR News लोगो` (ne) — wired
+  through `site.logo.altByLang` in `lib/siteConfig.js`.
+
+### 15.2 Centralisation
+
+- Single source of truth: `site.logo` in `lib/siteConfig.js`
+  (`src`, `width`, `height`, `altByLang`).
+- Reusable component: `components/site/Logo.js` with variants
+  `header`, `headerMobile`, `footer`, `admin`, `compact`, `iconOnly`.
+- Image paths are NEVER hardcoded in components.
+
+### 15.3 Wordmark decision
+
+The bold-white "TPR" wordmark that originally sat under the mark was
+removed. The mark is rendered alone, slightly enlarged. The
+"The Political Review" wordmark continues to render as a separate
+sibling element in the publication header and the footer brand block;
+the two are visually associated by proximity, not stacked.
+
+### 15.4 Replaced surfaces
+
+- Public desktop header (`components/site/Header.js`)
+- Public mobile top bar + Sheet menu header (`components/site/Header.js`)
+- Public footer brand block (`components/site/Footer.js`)
+- Admin gate (lock screen) (`components/admin/AdminGate.js`)
+- Admin dashboard top bar (`app/admin/page.js`)
+- Browser favicon (`app/icon.svg` replaces `app/icon.png`)
+- JSON-LD `Organization.logo` (`lib/jsonld.js`) now points at the new
+  SVG (was previously falling back to `defaultOgImage`).
+
+### 15.5 Deprecations
+
+- `/public/logo.png` (the previous mascot/logo) — **deleted**.
+- `app/icon.png` (the previous favicon raster) — **deleted**;
+  replaced by `app/icon.svg`.
+- The `middleware.js` matcher no longer references `logo.png`.
+
+### 15.6 Open Graph image
+
+The default OG / Twitter card image (`site.defaultOgImage =
+/images/hero.jpg`) is intentionally kept SEPARATE from the brand mark.
+The logo is a square emblem and would not render well in 1200×630
+social previews; the editorial hero image continues to be the correct
+choice for OG previews until a dedicated 1200×630 OG card asset is
+designed.
+
+### 15.7 Production follow-ups (carried forward)
+
+- Design a dedicated 1200×630 OG-friendly social card with the brand
+  mark + wordmark for `og:image` defaults.
+- Generate raster sizes (192/512 PNG, ICO) from the SVG for any
+  legacy clients that don't render SVG favicons.

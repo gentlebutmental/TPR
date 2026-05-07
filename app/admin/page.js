@@ -28,6 +28,7 @@ import {
 import { CATEGORIES } from '@/lib/categories';
 import { site } from '@/lib/siteConfig';
 import { langPath } from '@/lib/seo';
+import Logo from '@/components/site/Logo';
 
 const STATUS_COLOR = {
   published: 'text-emerald-400',
@@ -100,6 +101,7 @@ export default function AdminDashboardPage() {
               <ArrowLeft className="h-3 w-3" /> Back to site
             </Link>
             <span className="h-5 w-px bg-gold-soft" />
+            <Logo variant="compact" lang="en" />
             <h1 className="font-serif text-base font-bold md:text-xl">
               Newsroom Command Center
             </h1>

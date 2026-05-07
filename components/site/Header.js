@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Facebook, Twitter, Youtube, Search, Menu, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import Logo from "@/components/site/Logo";
 import {
   site,
   NAV,
@@ -86,23 +86,15 @@ export default function Header({ lang = "ne" }) {
     </div>
   );
 
-  // Brand mark: logo + wordmark on a single line
+  // Brand mark: vertical Logo lockup (image + bold "TPR") + horizontal wordmark
   const Brand = ({ size = "lg" }) => {
     const dims =
       size === "sm"
-        ? { logo: 36, text: "text-[17px] md:text-[19px]" }
-        : { logo: 72, text: "text-[28px] md:text-[40px] lg:text-[48px]" };
+        ? { variant: "headerMobile", text: "text-[17px] md:text-[19px]" }
+        : { variant: "header", text: "text-[28px] md:text-[40px] lg:text-[48px]" };
     return (
       <Link href={basePrefix} className="inline-flex items-center gap-3 md:gap-4">
-        <Image
-          src="/logo.png"
-          alt={`${site.name} logo`}
-          width={dims.logo * 2}
-          height={dims.logo * 2}
-          priority
-          className="object-contain"
-          style={{ width: dims.logo, height: dims.logo }}
-        />
+        <Logo variant={dims.variant} lang={lang} priority />
         <span lang="en" className={`font-logo whitespace-nowrap uppercase text-[#F3F4F6] ${dims.text}`}>
           {site.name}
         </span>
@@ -127,7 +119,7 @@ export default function Header({ lang = "ne" }) {
               <SheetContent side="right" className="w-[86%] max-w-sm border-l border-gold-soft bg-navy-deep p-0 text-[#F3F4F6]">
                 <div className="flex items-center justify-between border-b border-gold-soft px-5 py-4">
                   <Link href={basePrefix} onClick={() => setOpen(false)} className="flex items-center gap-2">
-                    <Image src="/logo.png" alt={site.name} width={72} height={72} className="h-9 w-9 object-contain" />
+                    <Logo variant="compact" lang={lang} alt="" />
                     <span className="font-serif text-sm font-bold uppercase tracking-[0.12em] text-gold">
                       {lang === "ne" ? "मेन्यु" : "Menu"}
                     </span>

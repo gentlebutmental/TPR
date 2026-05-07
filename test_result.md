@@ -1609,3 +1609,24 @@ agent_communication:
         Please run backend/curl-style verification against these checklists. Confirm zero regressions
         on Slices 1–3. After backend verification, the user has asked me to STOP and wait for explicit
         permission before invoking the frontend testing agent.
+    - agent: "main"
+      message: |
+        Brand logo update completed (June 2025).
+        - New TPR News logo asset: /public/images/tpr-logo.svg (also /app/icon.svg as favicon).
+        - Centralised in site.logo (lib/siteConfig.js); reusable Logo component
+          (components/site/Logo.js) with header/headerMobile/footer/admin/compact/iconOnly variants.
+        - SVG had two stacked dark-navy (#152940) full-canvas background paths baked in. Both
+          stripped via Python regex (≈18KB removed) so the mark is now transparent and blends
+          with bg-navy (#0B1120).
+        - User-driven design tweak: "TPR" wordmark below the mark was REMOVED and the mark
+          was enlarged. The "The Political Review" wordmark continues to render as a separate
+          sibling next to the mark.
+        - Replaced everywhere: desktop header + mobile sheet, footer brand block, admin gate
+          (lock screen), admin dashboard top bar, browser favicon, JSON-LD Organization.logo.
+        - Cleaned up: /public/logo.png deleted, /app/icon.png deleted, middleware.js matcher
+          no longer references logo.png. Zero `logo.png` or `/logo` strings remain in code.
+        - OG default image kept separate on /images/hero.jpg (logo not suited to 1200×630
+          social previews — production follow-up documented in PRD §15.7).
+        - Verified via screenshots (1440×800 + 390×700) and curl: all routes 200, JSON-LD
+          logo URL correct, zero console errors, no layout shift.
+        - Documented in PRD §15.

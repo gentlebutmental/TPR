@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Facebook, Twitter, Youtube, Instagram, Phone, Mail, Globe } from "lucide-react";
+import Logo from "@/components/site/Logo";
 import { site, FOOTER_COLS } from "@/lib/siteConfig";
 
 export default function Footer({ lang = "ne" }) {
@@ -12,7 +13,8 @@ export default function Footer({ lang = "ne" }) {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid gap-12 md:grid-cols-4">
           <div>
-            <h3 lang="en" className="font-logo text-2xl font-bold uppercase text-[#F3F4F6]">{site.name}</h3>
+            <Logo variant="footer" lang={lang} href={basePrefix} />
+            <h3 lang="en" className="mt-5 font-logo text-2xl font-bold uppercase text-[#F3F4F6]">{site.name}</h3>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-secondary">
               {site.defaultSeoDescriptionByLang[lang]}
             </p>

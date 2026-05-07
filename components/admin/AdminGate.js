@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
+import Logo from '@/components/site/Logo';
 
 // PROTOTYPE-ONLY admin gate.
 // This is NOT real authentication. It is a visual lock to keep the
@@ -66,13 +67,13 @@ export default function AdminGate({ children }) {
       <div className="min-h-screen bg-navy text-[#F3F4F6]">
         <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4">
           <div className="w-full border border-gold-soft bg-navy-card p-8">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center border border-gold bg-gold/10 text-gold">
-                <Lock className="h-5 w-5" />
-              </div>
+            <div className="mb-6 flex flex-col items-center gap-3 text-center">
+              <Logo variant="admin" lang="en" />
               <div>
-                <div className="eyebrow">Admin · Prototype</div>
-                <h1 className="font-serif text-xl font-bold">The Political Review</h1>
+                <div className="eyebrow flex items-center justify-center gap-2">
+                  <Lock className="h-3 w-3" /> Admin · Prototype
+                </div>
+                <h1 className="mt-1 font-serif text-xl font-bold">The Political Review</h1>
               </div>
             </div>
 
