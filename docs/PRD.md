@@ -389,3 +389,70 @@ This documentation task **does not**:
 - Change any current page or component behavior.
 
 It produces only `/docs/backend-implementation-guide.md`, `/docs/api-contract.md`, and this PRD update.
+
+
+## 11. Admin UX Principle (Slice 1 — June 2025)
+
+The admin Article Editor must read like an **editorial workflow**, not a database
+form. Editors are journalists, not developers; the prototype is held to the same
+standards as production.
+
+### 11.1 Principle
+
+> Editors should not interact with technical storage details.
+> Dates, images, tags, and publishing controls must be editor-friendly.
+> Technical values like ISO timestamps, image paths, and storage URLs may exist
+> internally, but they must not be the primary admin interface.
+
+### 11.2 Editorial workflow ordering
+
+The article editor presents steps in this order, each as a labelled card:
+
+1. **Story setup** — category, author, publish date & time, tags, featured /
+   breaking toggles.
+2. **Hero image** — visual media library + preview + per-language alt text.
+3. **Nepali content** — headline, slug, summary, body, SEO, Facebook fields,
+   per-language status.
+4. **English content** — same shape as Nepali, in its own tab.
+5. **Preview & publish** — sticky action bar with Save Draft, Preview NE,
+   Preview EN, Publish NE / Unpublish NE, Publish EN / Unpublish EN, Delete.
+
+### 11.3 Specific control decisions
+
+- **Publish date & time** uses date and time pickers, defaults to the current
+  Nepal Time, exposes a *Publish now* shortcut, and shows the Nepal Time label.
+  Storage stays as ISO 8601 with the `+05:45` offset. Editors never type ISO
+  strings.
+- **Hero image** is selected from a curated visual media library (sourced from
+  `/public/images` for the prototype). The picker shows a live preview and
+  per-language alt text fields. A disabled *Upload image* button is shown with a
+  *“Coming in production”* badge. The raw URL field is hidden behind an
+  *Advanced: use image URL* disclosure.
+- **Tags** use a chip input. Type and press Enter or comma to add; click ✕ to
+  remove. Stored internally as `string[]`.
+- **Facebook fields** (hook, caption, hashtags) include a *Copy caption* button
+  and, when published, a *Copy article URL* button. Hashtags use the chip
+  input.
+- **Validation** messages are written as full editorial sentences, e.g.
+  *“Headline is required to publish.”*
+
+### 11.4 Image-handling decision
+
+| Stage      | Source                                                                              |
+| ---------- | ----------------------------------------------------------------------------------- |
+| Prototype  | Curated media library from `/public/images`; UI for upload is a placeholder badge. |
+| Production | FastAPI backend issues signed upload URLs to S3/CloudFront (or Cloudinary).         |
+
+The frontend contract is unchanged either way: the editor selects an image and
+the form stores a URL/path. The `articleService` and `articlesRepository` do
+not own media; only the URL is referenced.
+
+### 11.5 Out of scope (for Slice 1)
+
+- Real image uploads.
+- WYSIWYG body editor (still a textarea with paragraph-on-blank-line semantics).
+- Rich-media embeds (galleries, video, Twitter/X cards).
+- Per-author profile management.
+
+These ship in later slices and are tracked in the backlog.
+

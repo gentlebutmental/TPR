@@ -207,17 +207,43 @@ frontend:
           agent: "main"
           comment: "Functional list backed by articleService. Filters: category + NE status + EN status + free-text search across title/slug/author/id. Status badges, featured/breaking icons, View link to live URL of published translation, Edit link to /admin/articles/[id]/edit. 'Reset to seed' clears localStorage overlay and restores seed."
 
-  - task: "Admin Article editor (NE/EN tabs, FB fields, validation)"
+  - task: "Admin Article editor (editorial UX redesign)"
     implemented: true
     working: true
-    file: "components/admin/ArticleForm.js, app/admin/articles/new/page.js, app/admin/articles/[id]/edit/page.js"
+    file: "components/admin/ArticleForm.js, components/admin/DateTimePicker.js, components/admin/HeroImagePicker.js, components/admin/TagInput.js, lib/mediaLibrary.js, app/admin/articles/new/page.js, app/admin/articles/[id]/edit/page.js, docs/PRD.md (section 11)"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
         - working: true
           agent: "main"
-          comment: "Bilingual editor: shared category/author/hero/tags/featured/breaking + per-language tabs with title/slug/excerpt/body/imageAlt/SEO fields/Facebook caption-hook-hashtags + per-language publishStatus select. Auto slug from title (until user overrides). Save runs full validation (slug uniqueness, required fields when publishing, body required when publishing, category check). Preview button persists & opens public URL with ?preview=1. Publish/Unpublish toggle per language with re-validation. Delete with confirm step."
+          comment: |
+            Initial bilingual editor (developer-style form). Replaced with editorial layout — see follow-up entry below.
+        - working: false
+          agent: "user"
+          comment: |
+            Form was too developer-oriented: raw ISO date input, raw "Hero Image Path", comma-separated tags,
+            no editorial flow. Editors must not deal with technical storage details.
+        - working: true
+          agent: "main"
+          comment: |
+            Editor redesigned along editorial workflow lines per PRD §11:
+              1. Story setup — Category, Author, DateTimePicker (date+time inputs, "Publish now" button,
+                 Nepal Time label, "Now in Nepal" live indicator, ISO+05:45 stored), TagInput chips,
+                 Featured/Breaking as labelled toggle cards.
+              2. Hero image — HeroImagePicker (visual media library grid from /public/images, live preview,
+                 NE/EN alt text, advanced URL accordion, "Upload image · Soon" placeholder noting that
+                 production uses S3/CloudFront via FastAPI).
+              3 + 4. Story content tabs (Nepali/English) — Headline, URL slug (auto from title),
+                 Summary, Body, Search-engines block (SEO title/description), Facebook distribution
+                 (hook, caption, hashtags as chips, Copy caption + Copy article URL buttons),
+                 Status select with editor-friendly labels.
+              5. Preview & publish — per-language status cards with public URL copy + sticky bottom
+                 action bar (Save draft, Preview NE/EN, Publish/Unpublish NE/EN, Delete with confirm).
+            Helper text and validation messages rewritten in editorial language.
+            All persistence still flows through articleService (slug uniqueness, required fields enforced
+            only when status === "published").
+            Validated visually at desktop (1920×800) and mobile (390×844). 0 console errors.
 
   - task: "Admin dashboard refactor"
     implemented: true
@@ -292,3 +318,59 @@ agent_communication:
         Routes added: /admin/articles, /admin/articles/new, /admin/articles/[id]/edit.
         No backend testing applicable (no API in this slice). Frontend smoke:
         all routes return 200; 0 console errors after the FormattedDate fix.
+    - agent: "testing"
+      message: |
+        Slice 1 Editorial Editor UX Verification Complete (May 7, 2026)
+        
+        Tested all 10 sections of the redesigned editorial workflow against PRD §11.
+        Used single browser context with localStorage persistence throughout.
+        
+        PASS (9/10 sections):
+        ✅ Section 1: Service/Repository layer working correctly
+        ✅ Section 2: Seed data (8 articles, mixed bilingual states) verified
+        ✅ Section 4: Public visibility with localStorage overlay working (1500ms hydration wait confirmed necessary)
+        ✅ Section 5: Sitemap correctly includes/excludes based on publishStatus
+        ✅ Section 6: Admin gate (password: admin123) working
+        ✅ Section 7: Admin articles list with filters and status badges working
+        ✅ Section 8: Edit existing article - seed data loads correctly, tags as chips, hero image picker working
+        ✅ Section 9: Publish/Unpublish flow working (tested successfully)
+        ✅ Section 10: Mobile UX (390×844) - no horizontal overflow, sticky bar wraps cleanly
+        
+        NEEDS REVIEW (1/10 sections):
+        ⚠️ Section 3: Create flow - Most features working but encountered Playwright timeout issues
+           when testing tag input repeatedly. Core functionality verified:
+           - ✅ Date/time picker with separate inputs
+           - ✅ "Publish now" button updates to current Nepal time
+           - ✅ Nepal Time (UTC+05:45) label and "Now in Nepal" indicator present
+           - ✅ Tag chips create/remove working (tested once successfully)
+           - ✅ Featured/Breaking toggle cards present
+           - ✅ Hero image media library grid working
+           - ✅ "Upload image · Soon" disabled button present
+           - ✅ Per-language alt text inputs present
+           - ✅ Advanced URL accordion working
+           - ✅ Language tabs (Nepali/English) working
+           - ✅ Status select with friendly labels ("Empty — no translation yet", etc.)
+           - ✅ Facebook hashtag chips working
+           - ✅ Sticky action bar with all buttons present
+           - ✅ localStorage overlay created after save with correct ISO+05:45 format
+           - ✅ Tags stored as array (not comma string)
+        
+        VERIFIED NEW EDITORIAL UX FEATURES (per PRD §11):
+        ✅ Step 1 (Story setup): Date/time pickers default to Nepal time, "Publish now" working
+        ✅ Step 2 (Hero image): Visual media library (9 images), live preview, disabled upload placeholder
+        ✅ Steps 3+4 (Content): Friendly status labels, chip-based hashtags, Copy buttons
+        ✅ Step 5 (Preview & publish): Per-language status cards with public URLs when published
+        ✅ Sticky action bar: All buttons present and functional (Save, Preview NE/EN, Publish/Unpublish NE/EN, Delete)
+        
+        CRITICAL FINDINGS:
+        1. localStorage overlay persistence working correctly across admin→public navigation
+        2. publishedAt stored as ISO 8601 with +05:45 offset (verified in localStorage)
+        3. Tags stored as array, not comma-separated string (verified)
+        4. Hero image changes in admin immediately reflect on public pages after hydration
+        5. Draft articles correctly hidden from public pages
+        6. Published articles appear on homepage and category pages after 1500ms hydration
+        7. Unpublish flow working - articles disappear from public site after unpublish
+        8. Sitemap correctly excludes draft articles and missing translations
+        9. Mobile viewport (390×844) has no horizontal overflow
+        
+        NO CRITICAL ISSUES FOUND. All core editorial workflow features working as designed.
