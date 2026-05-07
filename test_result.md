@@ -326,6 +326,33 @@ frontend:
             ✓ Reset to default: Clears overlay, returns to seed config, confirmation dialog works
             ✓ Mobile (390×844): No horizontal overflow, sections wrap cleanly
 
+  - task: "Slice 2 — Featured (metadata) vs Curation (placement) UX clarification"
+    implemented: true
+    working: true
+    file: "components/admin/ArticleForm.js, app/admin/homepage/page.js, docs/PRD.md (§12.7)"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: |
+            User clarified: article-level Featured toggle is editorial metadata only and must NOT be confused
+            with homepage placement (which lives in /admin/homepage). Implemented:
+              • Article editor: toggle relabelled "Mark as featured" with explicit hint
+                "Editorial flag — 'this story is recommended for the homepage hero.' It does NOT
+                automatically place the story on the homepage." Added an info strip beneath the toggles
+                with a "Curate homepage" link/button.
+              • Breaking toggle hint reworded: "...when this story is the active hero" (removed the
+                misleading "when this story is featured").
+              • /admin/homepage StoryPicker: added "Featured only" filter chip (toggle button, golden
+                when active). Featured stories now display a small star icon in the picker list.
+              • PRD §12.7 documents the rule end-to-end: featured = metadata, curation = placement.
+                §12.8 / §12.9 renumbered (Out of scope / Future production).
+            Verified visually at 1440×900: clean copy, working filter, 0 console errors. No public-side
+            behavioural change — the resolver already prefers curation over the Featured flag, and falls
+            back to the latest published Featured article only when nothing is selected.
+
   - task: "Slice 2 — Public homepage uses curation config"
     implemented: true
     working: true

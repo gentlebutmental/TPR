@@ -554,13 +554,67 @@ fallback**, never the unpublished article. The admin warns about this in the
   `noindex,nofollow`. `/admin/homepage` is therefore not crawlable, not in
   the sitemap, and emits no SEO signal.
 
-### 12.7 Out of scope for Slice 2
+### 12.7 Featured (article metadata) vs. Homepage Curation (placement)
+
+Slice 1 introduced an article-level **Featured** toggle. Slice 2 introduced
+**Homepage Curation** as the source of truth for what shows on the
+homepage. The two are deliberately separate — and the admin UX must make
+that distinction obvious so editors don't get surprises.
+
+| Concept                  | What it means                                                                                                                       | Where it lives                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Featured (metadata)**  | "This story is editorially important / recommended for the homepage hero." It is metadata on the article only.                     | `article.isFeatured` (boolean) — set in `/admin/articles/[id]/edit`.      |
+| **Homepage Curation**    | The actual placement decision: which story is the hero, which are the secondaries, which sections render and in what order.        | `homepage_config` document — set in `/admin/homepage`.                    |
+
+#### 12.7.1 The rule
+
+1. Marking an article **Featured** does *not* automatically place it on the
+   homepage. The article gets a star marker; that's it.
+2. To put a story on the public homepage, the editor opens
+   `/admin/homepage`, picks it as **Main story** (or Secondary), and clicks
+   **Save curation**.
+3. **Fallback**: when no homepage-curation overlay exists yet (i.e., only
+   the seed config or no `featuredArticleId`), the resolver falls back to
+   *“latest published article that is also marked Featured”*, then to
+   *“latest published article”*. This keeps the homepage sensible during
+   first-time setup and demos.
+4. Once a homepage-curation config is saved, that config is the source of
+   truth — the Featured flag's only remaining job is to help editors find
+   recommended stories quickly inside the curation picker.
+
+#### 12.7.2 Why this separation
+
+- A newsroom may flag many stories as Featured during the day for
+  internal/editorial signalling without wanting any of them to take over
+  the homepage hero.
+- The homepage hero is a single, deliberate placement decision — not a
+  consequence of toggling metadata on an unrelated screen.
+- It makes per-language fallbacks predictable: the hero comes from
+  curation, then falls through deterministic rules — never from a stray
+  Featured flag set by a different desk.
+
+#### 12.7.3 Required UX cues
+
+- Article editor (Slice 1, `/admin/articles/[id]/edit`):
+  - Featured toggle hint reads:
+    *"Editorial flag — “this story is recommended for the homepage hero.”
+    It does NOT automatically place the story on the homepage."*
+  - A clearly-visible info strip beneath the toggles links to
+    `/admin/homepage` with a **Curate homepage** button.
+- Homepage curation page (`/admin/homepage`):
+  - Both the Main-story and Secondary pickers expose a
+    **Featured only** filter chip so editors can quickly find the stories
+    that have been editorially recommended.
+  - Featured stories are visually marked with a star icon in the picker
+    list.
+
+### 12.8 Out of scope for Slice 2
 
 Marketing banners, breaking-news carousel controls, live video, government
 promises tracker, n8n, RAG, real Facebook API, real backend, MongoDB, real
 auth. These remain in the roadmap.
 
-### 12.8 Future production (Slice 3+)
+### 12.9 Future production (Slice 3+)
 
 A `homepage_config` collection in MongoDB. The admin will PUT the document;
 the public site will GET the published copy. The frontend façade remains the

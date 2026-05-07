@@ -103,10 +103,12 @@ function ArticleSummary({ id }) {
 
 function StoryPicker({ value, onChange, articles, excludeIds = [], placeholder = 'Choose a story…' }) {
   const [q, setQ] = useState('');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return articles
       .filter((a) => !excludeIds.includes(a.id) || a.id === value)
+      .filter((a) => (featuredOnly ? !!a.isFeatured : true))
       .filter((a) => {
         if (!term) return true;
         const blob = [
@@ -120,24 +122,44 @@ function StoryPicker({ value, onChange, articles, excludeIds = [], placeholder =
           .toLowerCase();
         return blob.includes(term);
       });
-  }, [q, articles, excludeIds, value]);
+  }, [q, articles, excludeIds, value, featuredOnly]);
 
   return (
     <div className="space-y-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-km" />
-        <input
-          type="text"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={placeholder}
-          className="focus-gold w-full border border-gold-soft bg-navy-deep py-2 pl-9 pr-3 text-sm text-[#F3F4F6]"
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-km" />
+          <input
+            type="text"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={placeholder}
+            className="focus-gold w-full border border-gold-soft bg-navy-deep py-2 pl-9 pr-3 text-sm text-[#F3F4F6]"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setFeaturedOnly((v) => !v)}
+          className={`inline-flex items-center gap-1.5 border px-3 py-2 text-[11px] font-bold uppercase tracking-[0.2em] ${
+            featuredOnly
+              ? 'border-gold bg-gold/10 text-gold'
+              : 'border-gold-soft bg-navy-deep text-secondary hover:text-gold'
+          }`}
+          aria-pressed={featuredOnly}
+          title="Show only stories marked as Featured in the article editor"
+        >
+          <Star
+            className="h-3 w-3"
+            fill={featuredOnly ? 'currentColor' : 'none'}
+            strokeWidth={featuredOnly ? 0 : 2}
+          />
+          Featured only
+        </button>
       </div>
       <div className="max-h-[260px] overflow-y-auto border border-gold-soft bg-navy-deep">
         {filtered.length === 0 && (
           <div className="px-3 py-6 text-center text-xs text-muted-km">
-            No articles match.
+            {featuredOnly ? 'No Featured stories match.' : 'No articles match.'}
           </div>
         )}
         {filtered.map((a) => {
@@ -159,7 +181,17 @@ function StoryPicker({ value, onChange, articles, excludeIds = [], placeholder =
                 {active && <span className="h-2 w-2 bg-gold" />}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="line-clamp-1 text-sm text-[#F3F4F6]">{title}</div>
+                <div className="flex items-center gap-2">
+                  {a.isFeatured && (
+                    <Star
+                      className="h-3 w-3 flex-shrink-0 text-gold"
+                      fill="currentColor"
+                      strokeWidth={0}
+                      aria-label="Featured"
+                    />
+                  )}
+                  <div className="line-clamp-1 text-sm text-[#F3F4F6]">{title}</div>
+                </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-muted-km">
                   <span className="bg-gold/15 px-1.5 py-0.5 font-bold uppercase tracking-wide text-gold">{cat}</span>
                   <LangChip label="NE" status={ne} />

@@ -452,17 +452,34 @@ export default function ArticleForm({ articleId, mode = 'edit' }) {
             <Toggle
               checked={!!draft.isFeatured}
               onChange={(v) => updateArticle({ isFeatured: v })}
-              label="Feature on the homepage"
+              label="Mark as featured"
               icon={Star}
-              hint="Promotes this story into the hero slot when it’s the most recent featured article."
+              hint="Editorial flag — “this story is recommended for the homepage hero.” It does NOT automatically place the story on the homepage."
             />
             <Toggle
               checked={!!draft.isBreaking}
               onChange={(v) => updateArticle({ isBreaking: v })}
               label="Show breaking-news ribbon"
               icon={Flame}
-              hint="Displays a red “Breaking” banner at the top of the homepage when this story is featured."
+              hint="Displays a red “Breaking” banner at the top of the homepage when this story is the active hero."
             />
+          </div>
+          <div className="mt-3 flex flex-wrap items-start gap-3 border-l-2 border-gold-soft bg-navy-deep p-3 text-[11px] text-muted-km">
+            <Star className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gold" />
+            <span className="min-w-0 flex-1">
+              Featured marks this article as recommended for homepage placement.
+              To actually place it on the homepage, open{' '}
+              <Link href="/admin/homepage" className="text-gold underline hover:text-gold-light">
+                Homepage curation
+              </Link>{' '}
+              and choose it as the <em className="not-italic text-secondary">main story</em>, then click <em className="not-italic text-secondary">Save curation</em>.
+            </span>
+            <Link
+              href="/admin/homepage"
+              className="inline-flex flex-shrink-0 items-center gap-1.5 border border-gold-soft bg-navy-card px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-secondary hover:text-gold"
+            >
+              <Star className="h-3 w-3" /> Curate homepage
+            </Link>
           </div>
         </Section>
 
