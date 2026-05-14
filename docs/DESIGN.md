@@ -688,3 +688,86 @@ No new dependencies were added.
   once any seed article uses them.
 - When the FastAPI/Mongo backend ships, persist `wordCount` server-side
   rather than recomputing on each render.
+
+
+## 18. ArticleCard — High-Density Refactor (Slice 6)
+
+### 18.1 Spec
+
+| Concern | Implementation |
+|---|---|
+| Thumbnail | shadcn `AspectRatio` `ratio={16/9}` (no aspect-ratio drift, no layout shift). |
+| Headline | `editorial-h3` (default) / `editorial-h2` (`size="lg"`), **clamped to 2 lines with ellipsis** via `line-clamp-2`. |
+| Meta row | Single line: `<Section> · <X min read> · <Y ago>`. 13 px (`.editorial-meta`), category bolded in gold, `·` dividers in muted gold. |
+| Border | 1 px `var(--km-border)` at rest. `box-shadow` removed entirely. |
+| Hover | Border transitions to `var(--km-gold)` over 220 ms; headline brightens to `text-gold-light` via `group-hover`; thumbnail subtly zooms via `.card-img-zoom`. No `translateY`, no shadow. |
+| LIVE badge | When `article.isBreaking === true`: a 3 px red `border-left` (`rgb(220 38 38)`) on the card + an animated red dot (`animate-ping`) + the localized `LIVE` / `लाइभ` label inside the card content. The red left edge is preserved on hover; the other three sides still transition to gold. |
+| Applies to | Homepage grid, category page grid, related-stories module under article detail. All go through `<ArticleCard>`. |
+
+### 18.2 New helpers
+
+- **`lib/articleBody.js → estimateReadingTime(body, lang)`**
+  English: 250 wpm. Nepali: 180 wpm (slower glyph density). Floors at 1 min so a card never reads "0 min".
+- **`components/site/RelativeTime.js`** — client component that renders
+  `"4 hours ago"` / `"४ घण्टा अघि"`. SSR fallback is the absolute date
+  to avoid hydration mismatches. Refreshes every 60 seconds.
+  English uses native `Intl.RelativeTimeFormat`. Nepali uses an
+  explicit Devanagari unit map (the bundled runtime ICU data does
+  not always contain `ne-NP` plural forms; the manual map guarantees
+  correct output).
+
+### 18.3 Editorial grid revision
+
+The Slice-5 "parent-bg-shows-through-1px-gap" tile trick was replaced
+because it prevented per-card border hover transitions. The grid now
+uses `gap: 0` and lets each card own its `border border-gold-soft`.
+Adjacent cards' borders abut into continuous hairlines; on hover, the
+hovered card lifts its z-index (`z-5`) so its gold border wins over
+neighbours. Visually identical to before; semantically each card is
+its own bordered region.
+
+### 18.4 CSS surface area
+
+```css
+.card-km {
+  background-color: var(--km-card);
+  border: 1px solid var(--km-border);
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+.card-km:hover { border-color: var(--km-gold); }
+.card-km:hover .card-img-zoom { transform: scale(1.03); filter: brightness(0.96); }
+
+.card-km[data-live="true"] {
+  border-left-width: 3px;
+  border-left-color: rgb(220 38 38);
+}
+.card-km[data-live="true"]:hover {
+  border-top-color: var(--km-gold);
+  border-right-color: var(--km-gold);
+  border-bottom-color: var(--km-gold);
+  border-left-color: rgb(220 38 38);
+}
+
+.editorial-grid { display: grid; gap: 0; }
+.editorial-grid > .card-km:hover { position: relative; z-index: 5; }
+```
+
+### 18.5 Verification
+
+- Homepage, category, related-stories all render the new card.
+- LIVE badge visible on the flagship breaking article in both
+  languages with localized label and Devanagari numerals.
+- Meta row reads "राष्ट्रिय · 3 मिनेट पाठ · ११ महिना अघि" on /ne, and
+  "National · 3 min read · 11 months ago" on /en.
+- Zero regressions: all 8 SSR routes return correct status codes,
+  JSON-LD intact, hreflang sacred rule intact, sitemap unchanged.
+- Lint clean; no new dependencies.
+
+### 18.6 Production follow-ups
+
+- Persist `wordCount` on the article record once the backend lands;
+  skip recomputation per render.
+- Consider a `dateOfPublish < 7 days` rule to switch the meta from
+  relative time to absolute date for archive pages.
+- Add an `event:start` overlay timer for LIVE articles tied to a
+  live event window (e.g. election results, sports finals).
