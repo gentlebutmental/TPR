@@ -20,7 +20,7 @@ export default function CategoryContent({ lang, category, initial }) {
     <div className="mx-auto max-w-7xl px-4 py-12">
       <header className="mb-10">
         <div className="eyebrow mb-2">{lang === 'ne' ? 'खण्ड' : 'Category'}</div>
-        <h1 className="font-serif text-4xl font-bold text-[#F3F4F6] md:text-5xl">
+        <h1 className="editorial-h1 text-[#F3F4F6]">
           {c.labels[lang]}
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-secondary md:text-base">
@@ -62,7 +62,7 @@ export default function CategoryContent({ lang, category, initial }) {
             : 'No articles have been published in this section yet. Please check back soon.'}
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="editorial-grid md:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <ArticleCard key={a.id} article={a} lang={lang} />
           ))}

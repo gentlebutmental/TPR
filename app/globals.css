@@ -179,4 +179,78 @@
   /* Line clamps */
   .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+  /* ============================================================
+     Editorial typography hierarchy (Slice 5)
+     ------------------------------------------------------------
+     Target sizes are tuned for English Playfair Display. Devanagari
+     Noto Serif strips the negative tracking (which breaks ligatures)
+     and softens line-height so stacked diacritics don't collide.
+     ============================================================ */
+  .editorial-h1 {
+    font-family: var(--font-editorial), 'Playfair Display', Georgia, serif;
+    font-size: clamp(36px, 5.6vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .editorial-h2 {
+    font-family: var(--font-editorial), 'Playfair Display', Georgia, serif;
+    font-size: clamp(26px, 3.6vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+  .editorial-h3 {
+    font-family: var(--font-editorial), 'Playfair Display', Georgia, serif;
+    font-size: clamp(20px, 2.4vw, 24px);
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    font-weight: 600;
+  }
+  .editorial-meta {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--km-text-muted);
+  }
+
+  /* Bilingual overrides — Devanagari typesets differently.
+     Always drop negative tracking; relax leading slightly. */
+  :lang(ne) .editorial-h1 { letter-spacing: 0; line-height: 1.25; }
+  :lang(ne) .editorial-h2 { letter-spacing: 0; line-height: 1.3; }
+  :lang(ne) .editorial-h3 { letter-spacing: 0; line-height: 1.35; }
+  :lang(ne) .editorial-meta { font-size: max(13px, 0.875rem); line-height: 1.55; }
+
+  /* ============================================================
+     Editorial grid — "newspaper tile" pattern.
+     Cards share a single 1px hairline divider via the parent's
+     background colour showing through a 1px CSS grid gap. Cards
+     inside drop their own borders so adjacent edges don't stack.
+     The lift-hover is replaced with an inset surface change so
+     tiles don't jump out of their cell.
+     ============================================================ */
+  .editorial-grid {
+    display: grid;
+    gap: 1px;
+    background-color: var(--km-border);
+    border: 1px solid var(--km-border);
+  }
+  .editorial-grid > .card-km {
+    border: 0;
+    background-color: var(--km-card);
+    transition: background-color 200ms ease, transform 200ms ease;
+  }
+  .editorial-grid > .card-km:hover {
+    transform: none;
+    background-color: var(--km-elev);
+    box-shadow: none;
+    border: 0;
+  }
+  .editorial-grid > .card-km:hover .card-img-zoom {
+    transform: scale(1.03);
+    filter: brightness(0.96);
+  }
+
+  /* Tighter card padding — 16px replaces the old 24px reading well. */
+  .card-pad-tight { padding: 16px; }
 }

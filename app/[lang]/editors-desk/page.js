@@ -95,7 +95,7 @@ export default function EditorsDeskPage({ params }) {
       {/* Eyebrow + title */}
       <div className="max-w-3xl">
         <div className="eyebrow mb-3">{c.eyebrow}</div>
-        <h1 className="font-serif text-3xl font-bold leading-[1.15] text-[#F3F4F6] md:text-5xl">
+        <h1 className="editorial-h1 text-[#F3F4F6]">
           {c.title}
         </h1>
       </div>
@@ -107,7 +107,7 @@ export default function EditorsDeskPage({ params }) {
             <img src={site.founderImage} alt={site.founder} className="h-full w-full object-cover" />
           </div>
           <div className="p-4">
-            <h2 className="font-serif text-xl font-bold text-[#F3F4F6]">{site.founder}</h2>
+            <h2 className="editorial-h3 text-[#F3F4F6]">{site.founder}</h2>
             <p className="mt-1 text-[11px] uppercase tracking-[0.22em] text-gold">{c.role}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-secondary">
               <a href={site.facebookUrl} className="flex items-center gap-1.5 border border-gold-soft px-2 py-1 hover:border-gold hover:text-gold">
@@ -133,7 +133,7 @@ export default function EditorsDeskPage({ params }) {
 
       {/* Mission */}
       <section className="mt-14">
-        <h2 className="font-serif text-2xl font-bold text-[#F3F4F6] md:text-3xl">{c.missionHeading}</h2>
+        <h2 className="editorial-h2 text-[#F3F4F6]">{c.missionHeading}</h2>
         <div className="mt-4 space-y-5 text-base leading-relaxed text-[#F3F4F6] md:text-lg">
           {c.missionParas.map((p, i) => <p key={i}>{p}</p>)}
         </div>
@@ -142,7 +142,7 @@ export default function EditorsDeskPage({ params }) {
       {/* Coverage focus */}
       <section className="mt-12 grid gap-8 md:grid-cols-2">
         <div className="border border-gold-soft bg-navy-card p-6">
-          <h2 className="font-serif text-2xl font-bold text-[#F3F4F6]">{c.coverageHeading}</h2>
+          <h2 className="editorial-h2 text-[#F3F4F6]">{c.coverageHeading}</h2>
           <ul className="mt-4 space-y-3">
             {c.coverageList.map((item, i) => (
               <li key={i} className="flex gap-3 text-sm leading-relaxed text-secondary md:text-base">
@@ -157,7 +157,7 @@ export default function EditorsDeskPage({ params }) {
             <Facebook className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
             {lang === "ne" ? "फेसबुक-प्रथम" : "Facebook-first"}
           </div>
-          <h2 className="mt-2 font-serif text-2xl font-bold text-[#F3F4F6]">{c.fbHeading}</h2>
+          <h2 className="mt-2 editorial-h2 text-[#F3F4F6]">{c.fbHeading}</h2>
           <p className="mt-4 text-sm leading-relaxed text-secondary md:text-base">{c.fbBody}</p>
           <a href={site.facebookUrl} className="btn-ghost-gold mt-6 inline-flex items-center gap-2 px-4 py-2.5 text-xs">
             <Facebook className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} /> {c.ctaFollow}
@@ -167,7 +167,7 @@ export default function EditorsDeskPage({ params }) {
 
       {/* Why we exist */}
       <section className="mt-12 border-y border-gold-soft py-10">
-        <h2 className="font-serif text-2xl font-bold text-[#F3F4F6] md:text-3xl">{c.whyHeading}</h2>
+        <h2 className="editorial-h2 text-[#F3F4F6]">{c.whyHeading}</h2>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#F3F4F6] md:text-lg">{c.whyBody}</p>
       </section>
 

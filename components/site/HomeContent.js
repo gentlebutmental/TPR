@@ -82,7 +82,7 @@ function FeaturedHero({ article, lang, t }) {
               </span>
             </div>
           )}
-          <h1 className="max-w-3xl font-serif text-2xl font-bold leading-[1.15] text-[#F3F4F6] sm:text-3xl md:text-5xl lg:text-[52px]">
+          <h1 className="editorial-h1 max-w-3xl text-[#F3F4F6]">
             {tr.title}
           </h1>
           <p className="mt-3 line-clamp-3 max-w-2xl text-sm leading-relaxed text-secondary md:mt-4 md:line-clamp-none md:text-base">
@@ -108,7 +108,7 @@ function FeaturedHero({ article, lang, t }) {
 function SectionHeader({ title, viewAllHref, viewAllLabel }) {
   return (
     <div className="mt-14 flex items-end justify-between border-b border-gold-soft pb-3">
-      <h2 className="font-serif text-2xl font-bold text-[#F3F4F6] md:text-3xl">{title}</h2>
+      <h2 className="editorial-h2 text-[#F3F4F6]">{title}</h2>
       {viewAllHref && (
         <Link
           href={viewAllHref}
@@ -125,8 +125,8 @@ function ArticleGrid({ articles, lang, columns = 3 }) {
   if (!articles || articles.length === 0) return null;
   const cls =
     columns === 2
-      ? 'mt-6 grid gap-6 md:grid-cols-2'
-      : 'mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3';
+      ? 'editorial-grid mt-6 md:grid-cols-2'
+      : 'editorial-grid mt-6 md:grid-cols-2 lg:grid-cols-3';
   return (
     <section className={cls}>
       {articles.map((a) => (
@@ -142,7 +142,7 @@ function EditorsDeskSection({ lang, t }) {
       <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
         <div>
           <div className="eyebrow mb-3">{t.editorsDeskEyebrow}</div>
-          <h2 className="font-serif text-2xl font-bold leading-tight text-[#F3F4F6] md:text-3xl">
+          <h2 className="editorial-h2 text-[#F3F4F6]">
             {t.editorsDeskHeading(site.founder)}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-secondary md:text-base">
@@ -167,7 +167,7 @@ function FacebookSection({ t }) {
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div>
           <div className="eyebrow mb-3">{site.name}</div>
-          <h3 className="font-serif text-2xl font-bold leading-[1.15] text-[#F3F4F6] md:text-4xl">
+          <h3 className="editorial-h2 text-[#F3F4F6]">
             {t.newsletterHeading}
           </h3>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-secondary">

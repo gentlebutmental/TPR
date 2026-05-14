@@ -59,7 +59,7 @@ export default function ContactPage({ params }) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       <div className="eyebrow mb-2">{c.eyebrow}</div>
-      <h1 className="font-serif text-3xl font-bold text-[#F3F4F6] md:text-5xl">{c.title}</h1>
+      <h1 className="editorial-h1 text-[#F3F4F6]">{c.title}</h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-secondary">{c.blurb}</p>
 
       <div className="mt-10 grid gap-8 md:grid-cols-2">
@@ -73,7 +73,7 @@ export default function ContactPage({ params }) {
 
         <div className="space-y-6">
           <div className="border border-gold-soft bg-navy-card p-6">
-            <h2 className="font-serif text-2xl font-bold text-[#F3F4F6]">{c.editorial}</h2>
+            <h2 className="editorial-h2 text-[#F3F4F6]">{c.editorial}</h2>
             <ul className="mt-4 space-y-3 text-sm text-[#F3F4F6]">
               <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-gold" /> {site.phone}</li>
               <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-gold" /> {site.email}</li>
@@ -81,7 +81,7 @@ export default function ContactPage({ params }) {
             </ul>
           </div>
           <div className="border border-gold-soft bg-navy-card p-6">
-            <h2 className="font-serif text-2xl font-bold text-[#F3F4F6]">{c.follow}</h2>
+            <h2 className="editorial-h2 text-[#F3F4F6]">{c.follow}</h2>
             <p className="mt-2 text-sm text-secondary">{c.followBlurb}</p>
             <div className="mt-4 flex gap-3">
               <a href={site.facebookUrl} className="flex items-center gap-2 bg-[#1877F2] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white"><Facebook className="h-4 w-4" /> Facebook</a>

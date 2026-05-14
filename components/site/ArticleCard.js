@@ -24,8 +24,8 @@ export default function ArticleCard({ article, lang = "ne", size = "md" }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="eyebrow mb-1">{catName}</div>
-          <h3 className="font-serif text-base font-semibold leading-snug text-[#F3F4F6] group-hover:text-gold-light">{t.title}</h3>
-          <div className="mt-1 text-[11px] text-muted-km">
+          <h3 className="editorial-h3 text-[#F3F4F6] group-hover:text-gold-light" style={{ fontSize: 16, lineHeight: 1.3 }}>{t.title}</h3>
+          <div className="editorial-meta mt-1">
             <FormattedDate date={article.publishedAt} lang={lang} options={dateOpts} />
           </div>
         </div>
@@ -39,13 +39,13 @@ export default function ArticleCard({ article, lang = "ne", size = "md" }) {
         <img src={article.heroImage} alt={t.imageAlt || t.title} className="card-img-zoom h-full w-full object-cover" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1120]/40 via-transparent to-transparent" />
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-6">
+      <div className="card-pad-tight flex flex-1 flex-col gap-2">
         <div className="eyebrow">{catName}</div>
-        <h3 className={`font-serif font-bold leading-tight text-[#F3F4F6] group-hover:text-gold-light ${isLg ? "text-2xl md:text-[28px]" : "text-xl"}`}>
+        <h3 className={`text-[#F3F4F6] group-hover:text-gold-light ${isLg ? "editorial-h2" : "editorial-h3"}`}>
           {t.title}
         </h3>
         <p className="line-clamp-3 text-sm leading-relaxed text-secondary">{t.excerpt}</p>
-        <div className="mt-auto flex items-center gap-2 pt-2 text-[11px] text-muted-km">
+        <div className="editorial-meta mt-auto flex items-center gap-2 pt-2">
           <FormattedDate date={article.publishedAt} lang={lang} options={dateOpts} />
           <span className="text-[rgba(191,155,48,0.4)]">•</span>
           <span>{article.author}</span>

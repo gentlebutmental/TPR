@@ -89,11 +89,11 @@ export default function ArticleView({ article, lang, isPreview = false }) {
           </div>
         )}
 
-        <h1 className="font-serif text-3xl font-bold leading-[1.15] text-[#F3F4F6] md:text-5xl">
+        <h1 className="editorial-h1 text-[#F3F4F6]">
           {t.title}
         </h1>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-secondary">
+        <div className="editorial-meta mt-5 flex flex-wrap items-center gap-3">
           {article.author && (
             <>
               <span className="font-semibold text-[#F3F4F6]">
@@ -219,10 +219,10 @@ export default function ArticleView({ article, lang, isPreview = false }) {
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12">
-          <h2 className="mb-6 border-b border-gold-soft pb-3 font-serif text-2xl font-bold text-[#F3F4F6] md:text-3xl">
+          <h2 className="editorial-h2 mb-6 border-b border-gold-soft pb-3 text-[#F3F4F6]">
             {c.moreFrom(cat ? cat.labels[lang] : "")}
           </h2>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="editorial-grid md:grid-cols-3">
             {related.map((a) => (
               <ArticleCard key={a.id} article={a} lang={lang} />
             ))}

@@ -85,6 +85,21 @@ All tokens live in **`app/globals.css`** (Kathmandu Midnight CSS variables) +
 | **UI sans** | Inter (`--font-ui`) | Body copy in EN, nav, buttons, eyebrows, metadata, forms |
 | **Devanagari serif** | Noto Serif Devanagari / Mukta fallback (`--font-devanagari`) | All text inside `:lang(ne)` (body + headings) |
 
+#### 2.2.1 Editorial type scale (Slice 5 refinement)
+
+| Class | Spec (English target) | Use |
+|---|---|---|
+| `.editorial-h1` | **52 px / line-height 1.1 / letter-spacing −0.02em / weight 700** (`clamp(36px, 5.6vw, 52px)`) | Article H1, featured hero, category H1, contact H1, editor's-desk H1 |
+| `.editorial-h2` | **32 px / line-height 1.15 / letter-spacing −0.01em / weight 700** (`clamp(26px, 3.6vw, 32px)`) | Section headers ("Secondary Stories", "More in National"), Editor's Desk callout, Newsletter heading |
+| `.editorial-h3` | **24 px / line-height 1.2 / letter-spacing −0.005em / weight 600** (`clamp(20px, 2.4vw, 24px)`) | Default ArticleCard headline |
+| `.editorial-meta` | **13 px / line-height 1.4 / `--km-text-muted` colour** | Article byline + date strip, card byline + date strip |
+| Body | 16 px / line-height 1.6 / `--km-text` | Article paragraphs, excerpts (unchanged) |
+
+> **Devanagari override.** Inside `:lang(ne)`, every `editorial-h*` class drops
+> its negative letter-spacing (Devanagari ligatures don't tolerate condensed
+> tracking) and softens line-height by `+0.10` to make room for stacked
+> diacritics. Implemented in `globals.css` — no per-component branching needed.
+
 **Critical rule:** typography is selected with the CSS `:lang(ne)` pseudo-class,
 which traverses up to the `lang="ne"` attribute set per-route in
 `app/[lang]/layout.js`. **You do not pick the Devanagari font in JS** — set
@@ -109,8 +124,13 @@ the right `lang` attribute and CSS picks the right font automatically.
 - **Vertical rhythm:** sections separated by `mt-14` (≈ 56 px); section
   headers carry a `border-b border-gold-soft pb-3`; sub-sections use
   `mt-8` / `mt-10`.
-- **Card grid:** 1 column on mobile, 2 on `md`, 3 on `lg`. Gap is `gap-6`
-  (24 px) — never tighter; reading density is intentionally low.
+- **Card grid:** **`.editorial-grid` utility** (Slice 5) — cards tile in a CSS
+  grid with `gap: 1px` over a `--km-border` backdrop, so adjacent tiles share
+  a single 1px gold hairline. Replaces the older `gap-6` whitespace pattern.
+  Lift-hover is suppressed in this context and replaced with a subtle
+  `bg-navy-elev` surface change so tiles stay in their cells.
+- **Card padding:** `.card-pad-tight` = 16 px (Slice 5). Replaces the
+  previous `p-6` (24 px) inside ArticleCard's default size.
 - **Article max-width:** body text is constrained to `max-w-4xl` so line
   length stays at the editorial ideal 60–75 characters.
 
