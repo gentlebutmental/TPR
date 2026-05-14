@@ -13,6 +13,8 @@ import Link from "next/link";
 import { Facebook, Twitter, Share2, ArrowLeft } from "lucide-react";
 import ArticleCard from "@/components/site/ArticleCard";
 import FormattedDate from "@/components/site/FormattedDate";
+import ArticleToc from "@/components/site/ArticleToc";
+import { parseArticleBody } from "@/lib/articleBody";
 import { getCategory } from "@/lib/categories";
 import { langPath } from "@/lib/seo";
 import { otherLang, site } from "@/lib/siteConfig";
@@ -60,6 +62,10 @@ export default function ArticleView({ article, lang, isPreview = false }) {
   const c = COPY[lang] || COPY.ne;
   const dateOpts = { year: "numeric", month: "long", day: "numeric" };
 
+  // Parse body — promotes `## ` prefix to <h2>, counts words,
+  // builds TOC items, decides whether the TOC should render at all.
+  const { nodes: bodyNodes, toc, hasToc } = parseArticleBody(t.body, { lang });
+
   return (
     <>
       {isPreview && (
@@ -70,152 +76,180 @@ export default function ArticleView({ article, lang, isPreview = false }) {
         </div>
       )}
 
-      <article className="mx-auto max-w-4xl px-4 py-12">
-        <Link
-          href={langPath(lang, "")}
-          className="mb-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-secondary hover:text-gold"
-        >
-          <ArrowLeft className="h-3 w-3" /> {c.back}
-        </Link>
+      <div
+        className={
+          hasToc
+            ? "mx-auto max-w-[1280px] px-4 py-12 lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12"
+            : "mx-auto max-w-4xl px-4 py-12"
+        }
+      >
+        <article className={hasToc ? "min-w-0 lg:max-w-3xl" : ""}>
+          <Link
+            href={langPath(lang, "")}
+            className="mb-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-secondary hover:text-gold"
+          >
+            <ArrowLeft className="h-3 w-3" /> {c.back}
+          </Link>
 
-        {cat && (
-          <div className="mb-4">
-            <Link
-              href={langPath(lang, cat.slug)}
-              className="inline-block border border-gold bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-gold"
-            >
-              {cat.labels[lang]}
-            </Link>
-          </div>
-        )}
-
-        <h1 className="editorial-h1 text-[#F3F4F6]">
-          {t.title}
-        </h1>
-
-        <div className="editorial-meta mt-5 flex flex-wrap items-center gap-3">
-          {article.author && (
-            <>
-              <span className="font-semibold text-[#F3F4F6]">
-                {article.author}
-              </span>
-              <span className="text-muted-km">•</span>
-            </>
-          )}
-          <span>
-            <FormattedDate
-              date={article.publishedAt}
-              lang={lang}
-              options={dateOpts}
-            />
-          </span>
-          {article.updatedAt && article.updatedAt !== article.publishedAt && (
-            <>
-              <span className="text-muted-km">•</span>
-              <span className="text-muted-km">
-                {lang === "ne" ? "अद्यावधिक: " : "Updated: "}
-                <FormattedDate
-                  date={article.updatedAt}
-                  lang={lang}
-                  options={dateOpts}
-                />
-              </span>
-            </>
-          )}
-        </div>
-
-        {altAvailable && (
-          <div className="mt-6 border border-gold-soft bg-navy-card px-4 py-3 text-xs text-secondary">
-            {c.altNotice}{" "}
-            <Link
-              href={langPath(altLang, `articles/${altT.slug}`)}
-              className="font-semibold text-gold hover:text-gold-light"
-            >
-              {c.readAlt}
-            </Link>
-          </div>
-        )}
-
-        <div className="mt-8 aspect-[16/9] w-full overflow-hidden bg-navy-deep">
-          <img
-            src={article.heroImage}
-            alt={t.imageAlt || t.title}
-            className="h-full w-full object-cover"
-          />
-        </div>
-
-        {t.excerpt && (
-          <p className="mt-8 font-serif text-xl leading-relaxed text-[#F3F4F6] md:text-2xl">
-            {t.excerpt}
-          </p>
-        )}
-
-        <div className="mt-8 space-y-6 text-base leading-relaxed text-[#F3F4F6] md:text-lg">
-          {(t.body || []).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
-
-        {Array.isArray(article.tags) && article.tags.length > 0 && (
-          <div className="mt-10 flex flex-wrap gap-2">
-            {article.tags.map((tag) => (
-              <span
-                key={tag}
-                className="border border-gold-soft bg-navy-card px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-secondary"
+          {cat && (
+            <div className="mb-4">
+              <Link
+                href={langPath(lang, cat.slug)}
+                className="inline-block border border-gold bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-gold"
               >
-                #{tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-12 border-y border-gold-soft py-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="eyebrow">{c.share}</span>
-            <a
-              href={site.facebookUrl}
-              className="flex items-center gap-1.5 bg-[#1877F2] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1466d3]"
-            >
-              <Facebook
-                className="h-3.5 w-3.5"
-                fill="currentColor"
-                strokeWidth={0}
-              />{" "}
-              Facebook
-            </a>
-            <a
-              href={site.twitterUrl}
-              className="flex items-center gap-1.5 border border-gold-soft bg-navy-card px-3 py-2 text-xs font-semibold text-[#F3F4F6] hover:border-gold"
-            >
-              <Twitter className="h-3.5 w-3.5" /> X
-            </a>
-            <span className="flex items-center gap-1.5 border border-gold-soft bg-navy-card px-3 py-2 text-xs font-semibold text-[#F3F4F6]">
-              <Share2 className="h-3.5 w-3.5" /> {c.copyLink}
-            </span>
-          </div>
-
-          {t.facebookCaption && (
-            <div className="mt-4 border-l-2 border-[#1877F2] bg-navy-deep p-4">
-              <div className="eyebrow mb-2 flex items-center gap-2">
-                <Facebook
-                  className="h-3 w-3 text-[#1877F2]"
-                  fill="currentColor"
-                  strokeWidth={0}
-                />
-                {c.fbCaption}
-              </div>
-              <p className="text-sm leading-relaxed text-[#F3F4F6]">
-                {t.facebookCaption}
-              </p>
-              {t.facebookHashtags?.length > 0 && (
-                <p className="mt-2 text-xs text-gold">
-                  {t.facebookHashtags.join("  ")}
-                </p>
-              )}
+                {cat.labels[lang]}
+              </Link>
             </div>
           )}
-        </div>
-      </article>
+
+          <h1 className="editorial-h1 text-[#F3F4F6]">
+            {t.title}
+          </h1>
+
+          <div className="editorial-meta mt-5 flex flex-wrap items-center gap-3">
+            {article.author && (
+              <>
+                <span className="font-semibold text-[#F3F4F6]">
+                  {article.author}
+                </span>
+                <span className="text-muted-km">•</span>
+              </>
+            )}
+            <span>
+              <FormattedDate
+                date={article.publishedAt}
+                lang={lang}
+                options={dateOpts}
+              />
+            </span>
+            {article.updatedAt && article.updatedAt !== article.publishedAt && (
+              <>
+                <span className="text-muted-km">•</span>
+                <span className="text-muted-km">
+                  {lang === "ne" ? "अद्यावधिक: " : "Updated: "}
+                  <FormattedDate
+                    date={article.updatedAt}
+                    lang={lang}
+                    options={dateOpts}
+                  />
+                </span>
+              </>
+            )}
+          </div>
+
+          {altAvailable && (
+            <div className="mt-6 border border-gold-soft bg-navy-card px-4 py-3 text-xs text-secondary">
+              {c.altNotice}{" "}
+              <Link
+                href={langPath(altLang, `articles/${altT.slug}`)}
+                className="font-semibold text-gold hover:text-gold-light"
+              >
+                {c.readAlt}
+              </Link>
+            </div>
+          )}
+
+          <div className="mt-8 aspect-[16/9] w-full overflow-hidden bg-navy-deep">
+            <img
+              src={article.heroImage}
+              alt={t.imageAlt || t.title}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          {t.excerpt && (
+            <p className="mt-8 font-serif text-xl leading-relaxed text-[#F3F4F6] md:text-2xl">
+              {t.excerpt}
+            </p>
+          )}
+
+          {/* Mobile TOC — collapsible, just before the body. */}
+          {hasToc && (
+            <ArticleToc items={toc} lang={lang} variant="mobile" />
+          )}
+
+          <div className="mt-8 space-y-6 text-base leading-relaxed text-[#F3F4F6] md:text-lg">
+            {bodyNodes.map((n, i) =>
+              n.type === "h2" ? (
+                <h2
+                  key={`h2-${i}`}
+                  id={n.id}
+                  className="editorial-h2 scroll-mt-24 pt-2 text-[#F3F4F6]"
+                >
+                  {n.text}
+                </h2>
+              ) : (
+                <p key={`p-${i}`}>{n.text}</p>
+              )
+            )}
+          </div>
+
+          {Array.isArray(article.tags) && article.tags.length > 0 && (
+            <div className="mt-10 flex flex-wrap gap-2">
+              {article.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="border border-gold-soft bg-navy-card px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-secondary"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-12 border-y border-gold-soft py-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="eyebrow">{c.share}</span>
+              <a
+                href={site.facebookUrl}
+                className="flex items-center gap-1.5 bg-[#1877F2] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1466d3]"
+              >
+                <Facebook
+                  className="h-3.5 w-3.5"
+                  fill="currentColor"
+                  strokeWidth={0}
+                />{" "}
+                Facebook
+              </a>
+              <a
+                href={site.twitterUrl}
+                className="flex items-center gap-1.5 border border-gold-soft bg-navy-card px-3 py-2 text-xs font-semibold text-[#F3F4F6] hover:border-gold"
+              >
+                <Twitter className="h-3.5 w-3.5" /> X
+              </a>
+              <span className="flex items-center gap-1.5 border border-gold-soft bg-navy-card px-3 py-2 text-xs font-semibold text-[#F3F4F6]">
+                <Share2 className="h-3.5 w-3.5" /> {c.copyLink}
+              </span>
+            </div>
+
+            {t.facebookCaption && (
+              <div className="mt-4 border-l-2 border-[#1877F2] bg-navy-deep p-4">
+                <div className="eyebrow mb-2 flex items-center gap-2">
+                  <Facebook
+                    className="h-3 w-3 text-[#1877F2]"
+                    fill="currentColor"
+                    strokeWidth={0}
+                  />
+                  {c.fbCaption}
+                </div>
+                <p className="text-sm leading-relaxed text-[#F3F4F6]">
+                  {t.facebookCaption}
+                </p>
+                {t.facebookHashtags?.length > 0 && (
+                  <p className="mt-2 text-xs text-gold">
+                    {t.facebookHashtags.join("  ")}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </article>
+
+        {/* Desktop sticky TOC — sits in the second grid column. */}
+        {hasToc && (
+          <ArticleToc items={toc} lang={lang} variant="desktop" />
+        )}
+      </div>
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-12">

@@ -173,6 +173,7 @@ the right `lang` attribute and CSS picks the right font automatically.
 | `HomeContent.js` | Homepage section orchestrator | Reads `homepage_config` for section order |
 | `ArticleCard.js` | Default card for grids | Three sizes: `lg`, `md`, `sm` (sm is the horizontal "list" variant) |
 | `ArticleView.js` | Full server-rendered article body | Renders for crawlers; subscribes to no state |
+| `ArticleToc.js` | Sticky table-of-contents (Slice 5) | Desktop right rail + mobile accordion; scrollspy via IntersectionObserver; threshold-gated |
 | `ArticleResolver.js` | Client overlay for admin localStorage edits | Falls back to 404 view when unresolved |
 | `BreakingNewsStrip.js` | Horizontal scroller of active breaking items | Card carries pill, title, summary, CTA |
 | `CategoryContent.js` | Category page (with editorial intro block) | Client store hooked for live admin overlay |
@@ -585,3 +586,105 @@ Pure observations — not recommendations to act on now.
 - **Eyebrow** — small uppercase label above a heading (a.k.a. "kicker").
 - **AEO** — Answer Engine Optimisation: writing pages so Google's AI
   Overview, Perplexity, etc. can extract clean answers.
+
+
+## 17. Long-form Table of Contents (Slice 5)
+
+Long article detail pages now render a sticky Table of Contents that
+auto-generates from H2 markers in the body.
+
+### 17.1 Layout
+
+- **Desktop (≥ 1024 px / `lg`):** the article body is wrapped in a CSS
+  grid `[minmax(0,1fr) 260px]` with `gap-12`. The right column holds
+  the TOC as a `sticky top-[100px]` rail with a `border-l border-gold-soft`
+  spine and an `IN THIS ARTICLE` / `यो लेखमा` gold eyebrow.
+- **Mobile (< 1024 px):** the same TOC is rendered as a shadcn
+  `Accordion` placed inside the article, between the excerpt and the
+  body. Collapsed by default; tapping the header (`In this article`
+  label + list icon) expands the list.
+- The TOC list is wrapped in shadcn `ScrollArea` with `maxHeight: 70vh`
+  so very long TOCs scroll independently of the page.
+
+### 17.2 Type & colour
+
+| Element | Spec |
+|---|---|
+| Section label ("In this article") | 11 px Inter, bold, uppercase, `tracking-[0.28em]`, gold |
+| TOC item text | 14 px Inter, `--km-text-muted` resting, `--km-gold` when active |
+| TOC item number | 11 px tabular-nums (`01`, `02`, …) |
+| Active item indicator | `border-l-2 border-gold` on the link |
+| Hover (inactive) | border `border-gold-soft`, text `--km-text-secondary` |
+
+### 17.3 Visibility threshold
+
+Render only when the article meets BOTH conditions:
+
+| Language | Min word count | Min H2 markers |
+|---|---|---|
+| English | **≥ 800** (the requested spec) | **≥ 2** |
+| Nepali | **≥ 500** (≈ same reading time at typical Devanagari word density) | **≥ 2** |
+
+Word count is whitespace-tokenised across the body (paragraphs + H2 text).
+Articles below the threshold render with no TOC, no grid wrapper —
+identical to the pre-Slice-5 layout.
+
+### 17.4 Authoring convention
+
+Editors mark a section heading by prefixing a body paragraph with
+`## ` (Markdown-style). Example, in `seedArticles.js`:
+
+```js
+body: [
+  "Lead paragraph…",
+  "Supporting paragraph…",
+  "## What the timeline actually proposes",
+  "Body of that section…",
+  "## Why the provinces are uneasy",
+  "Body of that section…",
+]
+```
+
+Nothing else changes about authoring. Paragraphs without the prefix
+continue to render as `<p>`; H2 markers render as `<h2 id="…" class="editorial-h2 scroll-mt-24">`.
+
+### 17.5 Anchor IDs
+
+- Latin H2 text → kebab-case ASCII slug
+  (`"What the timeline actually proposes"` → `#what-the-timeline-actually-proposes`).
+- Devanagari H2 text → slugifies away, falls back to `#section-N`.
+- Duplicate slugs auto-suffix `-2`, `-3`, …
+- Every H2 carries `scroll-mt-24` (≈ 96 px top offset) so anchor jumps
+  land below the sticky header.
+
+### 17.6 Scrollspy
+
+- `IntersectionObserver` with `rootMargin: '-15% 0px -70% 0px'` — a
+  heading becomes active as soon as it enters the top 15 % of the
+  viewport, which feels slightly ahead of the reader's eye.
+- The active section's link gets `border-l-2 border-gold` + `text-gold`.
+- All TOC anchor links also exist in the server-rendered HTML, so
+  crawlers can follow internal section anchors without JS.
+
+### 17.7 Implementation files
+
+| File | Role |
+|---|---|
+| `lib/articleBody.js` | Parser: `## ` → H2 nodes + TOC items + word count + threshold decision |
+| `components/site/ArticleToc.js` | Client component: scrollspy + sticky/accordion render |
+| `components/site/ArticleView.js` | Wraps article in 2-column grid when `hasToc`; renders H2 anchors with IDs |
+| `components/ui/scroll-area.jsx` | shadcn ScrollArea (existing, unchanged) |
+| `components/ui/accordion.jsx` | shadcn Accordion (existing, unchanged) |
+| `lib/repositories/seedArticles.js` | First article extended to demonstrate the feature (910 EN / 527 NE words, 4 H2s) |
+
+No new dependencies were added.
+
+### 17.8 Production follow-ups
+
+- Allow editors to opt out of the TOC for any article (e.g. a
+  `showToc: false` flag in the article record) — useful for op-eds
+  that hit the word threshold but should read as a single flow.
+- Promote H3 inside-section markers (`### `) into a nested TOC level
+  once any seed article uses them.
+- When the FastAPI/Mongo backend ships, persist `wordCount` server-side
+  rather than recomputing on each render.
