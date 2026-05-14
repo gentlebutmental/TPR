@@ -1,0 +1,567 @@
+# The Political Review — Design Document
+
+> **Version:** 1.0 · **Date:** June 2025 · **Audience:** Designers, developers,
+> founders, and stakeholders evaluating modernisation opportunities.
+>
+> This document captures the *current* design system as shipped through
+> Slices 0 → 4 (Bilingual SEO + Article Workflow + Homepage Curation +
+> Breaking News + SEO/AEO Hardening). It is intentionally implementation-
+> agnostic in the prose but lists exact file paths/tokens so engineers
+> can move from "wanting to change something" to "knowing exactly which
+> file or variable controls it" within seconds.
+
+---
+
+## 1. Brand & Editorial Identity
+
+### 1.1 Positioning
+
+| Axis | Position |
+|---|---|
+| Genre | Political news / opinion (Nepal-focused) |
+| Voice | Independent, analytical, calmer than tabloid, sharper than wire-copy |
+| Distribution | **Facebook-first** (primary), website second, newsletter third |
+| Primary language | Nepali (`/ne`) is the default; English (`/en`) is a parallel sibling, not a translation afterthought |
+| Mascot | Stylised primate with a pen — editorial, slightly wry, anti-corporate |
+| Founder/Author | Ramesh K. Bista (single editorial voice for prototype) |
+
+### 1.2 Logo lockup
+
+- **Mark:** `/public/images/tpr-logo.svg` (transparent SVG, blends with the navy page)
+- **Wordmark:** `THE POLITICAL REVIEW` set in Playfair Display, always English caps
+- **Tagline (NE):** `नेपाली राजनीति, गहिरो विश्लेषण`
+- **Tagline (EN):** `Nepali Politics, Analyzed`
+- Mark and wordmark sit as **sibling elements side-by-side**, not stacked
+- Component: `components/site/Logo.js` — variants: `header` (88px), `headerMobile` (48px), `footer` (80px), `admin` (48px), `compact` (36px), `iconOnly` (40px)
+
+### 1.3 Theme name
+
+**Kathmandu Midnight.** Editorial dark theme — deep navy base, parchment-soft body text, antique-gold accents. Designed to read calmly in low-light commuting on mobile and to look premium against Facebook's white feed.
+
+---
+
+## 2. Design Tokens
+
+All tokens live in **`app/globals.css`** (Kathmandu Midnight CSS variables) +
+**`tailwind.config.js`** (shadcn HSL bridge). One source of truth.
+
+### 2.1 Colour palette
+
+| Token | Value | Role |
+|---|---|---|
+| `--km-base` | `#0B1120` | Page background ("midnight") |
+| `--km-deep` | `#080D18` | Footers, breaking-strip, contrast wells |
+| `--km-card` | `#111827` | Cards, callout boxes, admin panels |
+| `--km-elev` | `#1a2435` | Elevated surfaces (hovered admin rows) |
+| `--km-gold` | `#BF9B30` | Brand accent — eyebrows, links, CTAs |
+| `--km-gold-light` | `#FCD34D` | Hover, saffron highlight, focus emphasis |
+| `--km-text` | `#F3F4F6` | Body copy, headlines |
+| `--km-text-secondary` | `#CBD5E1` | Excerpts, meta lines |
+| `--km-text-muted` | `#94A3B8` | Bylines, timestamps, divider dots |
+| `--km-border` | `rgba(191,155,48,0.22)` | Soft gold hairlines (default border) |
+| `--km-border-strong` | `rgba(191,155,48,0.45)` | Hover/focus border |
+
+**Editorial signal colours** (not in the global palette, used contextually):
+
+| Use | Value |
+|---|---|
+| Breaking pill | `bg-red-700` text white |
+| Developing pill | `bg-amber-500` text zinc-950 |
+| Live pill | `bg-emerald-600` text white |
+| Update pill | `bg-gold` text navy |
+| Preview banner | `bg-amber-500` text zinc-900 |
+| Facebook blue | `#1877F2` (FB share button only) |
+
+> **Modernisation note:** gold (`#BF9B30`) is muted compared to peers like Caravan,
+> The Atlantic, Rest of World. Bumping its luminance ~10 % or introducing a second
+> accent (a single saturated colour for live-video) would feel current without
+> destroying the editorial restraint.
+
+### 2.2 Typography
+
+| Stack | Source | Used for |
+|---|---|---|
+| **Editorial serif** | Playfair Display (font var `--font-editorial`) | All `<h1>`–`<h3>`, hero titles, article body display, wordmark |
+| **UI sans** | Inter (`--font-ui`) | Body copy in EN, nav, buttons, eyebrows, metadata, forms |
+| **Devanagari serif** | Noto Serif Devanagari / Mukta fallback (`--font-devanagari`) | All text inside `:lang(ne)` (body + headings) |
+
+**Critical rule:** typography is selected with the CSS `:lang(ne)` pseudo-class,
+which traverses up to the `lang="ne"` attribute set per-route in
+`app/[lang]/layout.js`. **You do not pick the Devanagari font in JS** — set
+the right `lang` attribute and CSS picks the right font automatically.
+
+**Bilingual line-height differences** (intentional, not a bug):
+
+| | EN | NE |
+|---|---|---|
+| Default `line-height` | 1.6 | **1.85** |
+| Paragraph `line-height` | 1.6 | **1.9** |
+| Minimum body size | 16 px | **15 px floor** (Devanagari needs more vertical space) |
+| Letter-spacing on eyebrows | `0.32em` | `0.18em` (Devanagari can't take English's tight tracking) |
+| Nav label transform | `uppercase` | `none` (Devanagari has no case) |
+
+### 2.3 Spacing & layout
+
+- **Container max-width:** `max-w-7xl` (≈ 1280 px) for editorial content;
+  `1400 px` ceiling via Tailwind `container` plugin for very wide hero rows.
+- **Horizontal page padding:** `px-4` mobile, scales to `px-6` on `md`,
+  rarely `px-8` on full-bleed admin shells.
+- **Vertical rhythm:** sections separated by `mt-14` (≈ 56 px); section
+  headers carry a `border-b border-gold-soft pb-3`; sub-sections use
+  `mt-8` / `mt-10`.
+- **Card grid:** 1 column on mobile, 2 on `md`, 3 on `lg`. Gap is `gap-6`
+  (24 px) — never tighter; reading density is intentionally low.
+- **Article max-width:** body text is constrained to `max-w-4xl` so line
+  length stays at the editorial ideal 60–75 characters.
+
+### 2.4 Radius, borders, shadows
+
+- **Radius:** `--radius: 0.375rem` (≈ 6 px). Kept small to feel "newspaper-like",
+  not "app-like".
+- **Hairline border:** `border border-gold-soft` is the workhorse — it gives
+  cards definition against the navy without screaming.
+- **Box shadows:** used sparingly, ONLY on `.card-km:hover`:
+  `0 18px 40px -22px rgba(0,0,0,0.7), 0 0 0 1px rgba(191,155,48,0.15) inset`.
+- **Gradients:** thin gold via-line (`from-transparent via-gold to-transparent`)
+  is the signature flourish — used above the footer, around CTAs, at section
+  thresholds. Image overlays use a single `to-t from-#0B1120` gradient so the
+  hero copy stays legible.
+
+### 2.5 Motion
+
+| Animation | Where | Easing / Duration |
+|---|---|---|
+| Card lift | `.card-km:hover` | `translateY(-3px)` over 240 ms, cubic `0.2,0.7,0.2,1` |
+| Image zoom | `.card-img-zoom` inside `.card-km:hover` | `scale(1.04)` over 600 ms, slight `brightness(0.92)` |
+| Hero scale | Featured hero on home page | `scale(1.04)` over 700 ms |
+| Pulse | "Live" pill icon | Tailwind `animate-pulse` |
+| Scroller | Breaking strip arrows | `scrollBy({ behavior: 'smooth' })` |
+
+> Motion is the design system's understated layer. It exists; it never grandstands.
+
+---
+
+## 3. Component Inventory
+
+### 3.1 Site (public) components — `/components/site/`
+
+| Component | Purpose | Notes |
+|---|---|---|
+| `Logo.js` | Brand mark lockup with 6 size variants | Path centralised via `site.logo` in siteConfig |
+| `Header.js` | Top bar, primary nav, language switch, search button, social row | Client component (sheet menu uses Radix Dialog) |
+| `Footer.js` | 4-column brand + departments + publication + contact | Server component |
+| `HomeContent.js` | Homepage section orchestrator | Reads `homepage_config` for section order |
+| `ArticleCard.js` | Default card for grids | Three sizes: `lg`, `md`, `sm` (sm is the horizontal "list" variant) |
+| `ArticleView.js` | Full server-rendered article body | Renders for crawlers; subscribes to no state |
+| `ArticleResolver.js` | Client overlay for admin localStorage edits | Falls back to 404 view when unresolved |
+| `BreakingNewsStrip.js` | Horizontal scroller of active breaking items | Card carries pill, title, summary, CTA |
+| `CategoryContent.js` | Category page (with editorial intro block) | Client store hooked for live admin overlay |
+| `FacebookCard.js` | FB-style preview card with likes/comments/shares | Used in admin previews and FB section placeholder |
+| `FormattedDate.js` | Hydration-safe date formatter | Renders nothing on server, fills on client |
+| `LangSync.js` | Sets `<html lang>` on client | Prevents hydration mismatch |
+
+### 3.2 Admin components — `/components/admin/`
+
+| Component | Purpose |
+|---|---|
+| `AdminGate.js` | Mock password gate (`admin123`); persists in sessionStorage |
+| `ArticleForm.js` | Bilingual article editor with separate publish toggles |
+| `BreakingNewsForm.js` | Pill/label + bilingual title/summary + scheduling window |
+| `DateTimePicker.js` | Compact date+time pair (no calendar overlay) |
+| `HeroImagePicker.js` | URL field + live preview |
+| `TagInput.js` | Comma-driven tag chips |
+
+### 3.3 shadcn/ui primitives (47 files) — `/components/ui/`
+
+Currently used: `button`, `card`, `dialog`, `sheet`, `tabs`, `select`,
+`switch`, `textarea`, `tooltip`, `accordion`. Everything else is shipped
+unused but available — modernisation can pull from this pool before
+inventing new patterns.
+
+---
+
+## 4. Page Inventory & Templates
+
+### 4.1 Public route map
+
+```
+/                                    →  308 redirect to /ne
+/[lang]                              →  Homepage           (curated by admin)
+/[lang]/[category]                   →  Category index     (national/international/sports)
+/[lang]/articles/[slug]              →  Article detail
+/[lang]/editors-desk                 →  Founder/editor page
+/[lang]/contact                      →  Contact page
+/sitemap.xml                         →  Seed-only sitemap
+/robots.txt                          →  Disallows /admin, /api, ?preview=
+```
+
+### 4.2 Admin route map
+
+```
+/admin                               →  Dashboard          (article list overview)
+/admin/articles                      →  Article list
+/admin/articles/new                  →  Create article
+/admin/articles/[id]/edit            →  Edit article
+/admin/breaking-news                 →  Breaking news list
+/admin/breaking-news/new             →  Create item
+/admin/breaking-news/[id]/edit       →  Edit item
+/admin/homepage                      →  Homepage curation (featured + secondaries + order)
+/admin/settings                      →  Reset overlay, prototype info
+```
+
+### 4.3 Homepage template — section order (configurable in admin)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ Breaking News Strip            (optional, time-windowed)        │
+├─────────────────────────────────────────────────────────────────┤
+│ Featured Hero                  (1 article, 16:9 wide)           │
+├─────────────────────────────────────────────────────────────────┤
+│ Secondary Stories              (3 cards in a row)               │
+├─────────────────────────────────────────────────────────────────┤
+│ Latest News                    (section header + grid of 3)     │
+├─────────────────────────────────────────────────────────────────┤
+│ National                       (section header + grid of 3)     │
+├─────────────────────────────────────────────────────────────────┤
+│ International                  (section header + grid of 3)     │
+├─────────────────────────────────────────────────────────────────┤
+│ Sports                         (section header + grid of 3)     │
+├─────────────────────────────────────────────────────────────────┤
+│ Editor's Desk callout          (founder bio CTA)                │
+├─────────────────────────────────────────────────────────────────┤
+│ Facebook Newsletter CTA        (follow + subscribe split)       │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+Sections can be toggled and reordered via `/admin/homepage`. The hero is the only
+section that publishes exactly one item; everything else publishes a list.
+
+### 4.4 Article detail template
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ ← Back to latest                                                │
+│ [ NATIONAL ]   ← category chip, links to /[lang]/[category]     │
+│                                                                 │
+│ # Headline in editorial serif (h1, 3xl → 5xl)                   │
+│                                                                 │
+│ Ramesh K. Bista  •  June 18, 2025  •  Updated: June 18, 2025    │
+│                                                                 │
+│ ┌─ "This article is also available in Nepali — Read in Nepali ─┐│
+│ └───────────────────────────────────────────────────────────────┘│
+│                                                                 │
+│ [── hero image, 16:9, language-specific alt ──────────────────] │
+│                                                                 │
+│ Excerpt paragraph in serif xl-2xl (the "stand-first")           │
+│                                                                 │
+│ Body paragraphs in 16-18px (15 px floor for Devanagari)         │
+│                                                                 │
+│ #civil-service #reform #singha-durbar  ← tag chips              │
+│                                                                 │
+│ SHARE  [Facebook]  [X]  [Copy link]                             │
+│ ┌─ Facebook caption preview (for the editor / for sharing) ───┐ │
+│ └──────────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────────┘
+
+More in National
+[card] [card] [card]
+```
+
+### 4.5 Category page template
+
+```
+EYEBROW: "Category"
+H1: National (bilingual label)
+
+seoDescription paragraph (≤ 3 lines)
+
+▌ Editorial intro paragraph (NE+EN), bordered with a gold-soft left line.
+
+[ Other sections ]  ← nav, horizontal chip row
+
+3-column grid of cards (full bleed of max-w-7xl)
+```
+
+---
+
+## 5. Information Architecture & Visibility Rules
+
+### 5.1 The Sacred Visibility Rule
+
+> **A translation is visible only when its `publishStatus === "published"`.**
+
+This rule governs every public surface:
+
+- **Hreflang alternates** — emitted only for published translations.
+  `x-default` is added only when at least one alternate exists; otherwise omitted.
+- **Sitemap** — `/sitemap.xml` emits each article URL only under the language
+  where it is published.
+- **Article pages** — `/en/<NE-only-slug>` returns **real HTTP 404**, not a soft
+  client view; `/ne/<draft-slug>` returns 404 unless `?preview=1`.
+- **JSON-LD** — `NewsArticle` is emitted only for published seed articles.
+- **OG tags** — alternateLocale appears only when alternate translation exists.
+
+### 5.2 Language switcher behaviour
+
+- Homepage and the static-mirrored pages (`/national`, `/international`,
+  `/sports`, `/contact`, `/editors-desk`) switch 1:1 between languages.
+- An article without an EN translation shows the language switcher pointing
+  to `/en` (homepage), not to a fake EN article URL.
+- The decision is centralised in `Header.js` via
+  `SWITCHABLE_STATIC_PATHS` + `getAlternateSlug` from `lib/articles`.
+
+---
+
+## 6. Editorial Conventions (visual rhetoric)
+
+These are the small choices that give the design its newsroom feel; they
+are easy to violate accidentally during modernisation.
+
+### 6.1 Eyebrows (kickers)
+
+- Always uppercase (English) or natural case (Nepali).
+- 10 px, letter-spaced (`0.32em` EN / `0.18em` NE), gold, bold.
+- Use sparingly: one per section, never on cards.
+- Class: `.eyebrow`.
+
+### 6.2 Section headers
+
+- Editorial serif, `text-2xl md:text-3xl`, white, bold.
+- Always sit on a `border-b border-gold-soft pb-3`.
+- "View all" link is muted, sans, uppercase, with an `ArrowRight` icon.
+
+### 6.3 Card affordance
+
+- Cards have **only one** affordance: the hairline gold border.
+- Hover lifts the card slightly and brightens its border.
+- Image inside the card subtly zooms.
+- No card-level CTA buttons. The entire card is the link.
+
+### 6.4 Buttons
+
+| Class | Use | Rule |
+|---|---|---|
+| `.btn-gold` | Primary CTA (subscribe, publish) | One per visible region |
+| `.btn-ghost-gold` | Secondary CTA (Follow on FB, Editor's Desk) | Never inside a card |
+| Plain text link | Tertiary (View all, Back to latest) | Always paired with an icon |
+
+### 6.5 Iconography
+
+Library: **lucide-react** only. Stroke width default. Icons sit on the
+gold accent or text-muted scale — never coloured arbitrarily. Brand
+icons (Facebook, X, YouTube, Instagram) keep their brand strokes for
+share/follow contexts.
+
+---
+
+## 7. Responsive Behaviour
+
+### 7.1 Breakpoints
+
+Tailwind defaults are used as-is: `sm` 640, `md` 768, `lg` 1024,
+`xl` 1280, `2xl` 1536.
+
+### 7.2 Mobile-first decisions
+
+- Header collapses to: logo + wordmark (smaller) + language switch + hamburger.
+- The hamburger opens a `Sheet` (right-edge drawer) with the full nav.
+- The publication tagline drops below the wordmark on `< md`.
+- Article hero is `aspect-[4/3]` on mobile, expands to `aspect-[16/9]` on tablet,
+  `aspect-[16/8]` on desktop.
+- Breaking strip group header is hidden `< md`; only cards visible.
+- Section grids: 1 col → 2 col on `md` → 3 col on `lg`.
+
+### 7.3 Touch targets
+
+Minimum 40 × 40 effective tap area on all nav, language switch, and
+breaking-strip scroll buttons. Card hit areas are entire cards.
+
+---
+
+## 8. Accessibility Baseline
+
+- **Landmarks:** `<header>`, `<main id="main-content">`, `<nav aria-label>`,
+  `<footer>` on every public page.
+- **Skip-to-content** link rendered as the first element in `app/[lang]/layout.js`;
+  only visible on keyboard focus.
+- **Language attributes:** `lang="ne"` set at the root of every `/ne` page;
+  English wordmarks carry `lang="en"` even on `/ne` so screen readers use the
+  right voice.
+- **Alt text:** images use language-specific `translations[lang].imageAlt`
+  with the title as fallback. The logo carries a localized alt.
+- **Focus styles:** custom `.focus-gold` utility — 2 px gold outline,
+  2 px offset. Applied to form inputs and the share buttons.
+- **Hydration safety:** `FormattedDate` and the language switcher use
+  `suppressHydrationWarning` only where genuinely needed (locale-specific
+  numeral rendering).
+
+### Known a11y debt (modernisation candidates)
+
+- Carousel scroller in breaking strip is keyboard-scrollable but does not
+  yet expose `aria-roledescription="carousel"`.
+- Forms in admin do not always associate `<label>` via `htmlFor`.
+- Colour contrast is excellent for body text but the **muted secondary on navy
+  card** (`#94A3B8` on `#111827`) is at the AA edge — fine but worth tightening
+  if WCAG 2.2 AA is a goal.
+
+---
+
+## 9. SEO / AEO Surface (current state)
+
+- **Localized metadata** per page via `lib/seo.js`. OG image carries
+  `width=1200`, `height=630`, localized `og:image:alt`. Twitter card:
+  `summary_large_image`.
+- **Hreflang** strictly respects publish status; `x-default` only when alternate exists.
+- **JSON-LD** Organization, WebSite, NewsArticle, BreadcrumbList, CollectionPage
+  emitted via `lib/jsonld.js` — `compact()` strips empty fields so we never
+  emit fake data.
+- **Sitemap** is seed-only, server-rendered, per-language published-only.
+- **Robots** disallows `/admin/*`, `/api/*`, `*?preview=*`.
+- **Crawlable article body** — `ArticleView` server-renders the full body,
+  hero image, tags, share row, related articles, even before client hydration.
+
+---
+
+## 10. Tech Stack & Architecture (at a glance)
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Styling | Tailwind CSS + shadcn/ui primitives |
+| Icons | lucide-react |
+| Data layer (prototype) | Service / Repository pattern, mocked in `localStorage` |
+| Fonts | Playfair Display, Inter, Noto Serif Devanagari (via `next/font`) |
+| Hosting (prototype) | Internal preview env, supervisor-managed Next dev |
+| Hosting (planned) | Vercel or container deploy with FastAPI/Mongo backend |
+| State | Hooks; live admin overlays via custom `tpr:*` events on `window` |
+
+### 10.1 Repository pattern (important for any data change)
+
+```
+UI Component  →  /lib/services/<service>.js   (thin orchestrator)
+                       │
+                       ▼
+              /lib/repositories/<entity>Repository.js   (facade)
+                       │
+                       ▼
+       /lib/repositories/mock<Entity>Repository.js     (localStorage + seed)
+                                                       (future: HTTP adapter)
+```
+
+Files of note for anyone modernising data:
+
+- `/lib/repositories/seedArticles.js` — canonical articles
+- `/lib/repositories/seedBreakingNews.js` — breaking news items
+- `/lib/repositories/seedHomepageConfig.js` — homepage section order + featured
+- All three are **server-readable**; the mock repo overlays `localStorage` on top
+  only in the browser.
+
+---
+
+## 11. Modernisation Opportunities
+
+Pure observations — not recommendations to act on now.
+
+### 11.1 Low effort, high impact
+
+1. **Lighten gold by 8–10 %** on hover only — increases tactile feel without
+   changing the resting state. One CSS variable change.
+2. **Replace the static gold via-lines with a subtle animated shimmer** behind
+   "Live" sections. ~5 lines of CSS.
+3. **Use AspectRatio from shadcn** on every image surface — it's installed
+   but unused; would eliminate the few remaining "layout-shift on image-load"
+   moments.
+4. **Add a "Reading time" badge** in article meta (compute from `body.length`).
+   Common pattern in modern long-form publications.
+5. **Sticky article TOC for long pieces** (`> 8 body paragraphs`). Pulls
+   readers deeper.
+
+### 11.2 Medium effort
+
+1. **Variable fonts.** Playfair Display VF + Inter Variable cuts 2 font
+   weight files and unlocks fluid type scales.
+2. **Container queries** on the article grid so a 2-column embedded card
+   row can opt into 1-column without media-query gymnastics.
+3. **View Transitions API** between article detail and category index —
+   the headline morphs in place, very modern, low-cost in Next 15.
+4. **Light-theme toggle.** The design is committed to dark, but a
+   reader-controlled light mode would be a courtesy (especially in NE
+   markets where many readers come from white-background Facebook).
+5. **Convert breaking strip to a CSS-only marquee with hover-pause** —
+   removes the JS scroll-button code.
+
+### 11.3 Larger initiatives
+
+1. **Editorial CMS swap-in** — once the FastAPI/Mongo backend lands,
+   the repository façade flips to HTTP. UI does not change. Tracked
+   in `docs/backend-implementation-guide.md`.
+2. **Image pipeline** — every `<img>` currently lazy-loads the original
+   URL. Moving to `next/image` + a `loader` (Cloudinary or Imgix) would
+   ship correctly-sized images per breakpoint, automatic AVIF/WebP, and
+   a real LCP win on mobile.
+3. **Real-time updates over WebSocket** — currently the breaking strip
+   refreshes by polling every 60 s and on overlay events. Production
+   should swap to a tiny server-sent-events endpoint.
+4. **Facebook Graph integration** — the FB section is a placeholder.
+   Wiring it to the real Graph API (`/{page-id}/posts?fields=...`)
+   would close one of the loudest "MOCKED" notes in the project.
+5. **AEO answer-block layer** — short, structured "TL;DR" blocks above
+   the body that map naturally to Google's AI Overview format. Schema-org
+   `Question` / `Answer` JSON-LD could be added without redesigning the
+   reader UI.
+
+---
+
+## 12. What NOT to change (without a discussion)
+
+1. **The visibility rule** (§5.1). It is sacred — many parts of the
+   codebase rely on it.
+2. **Devanagari typography overrides** in `globals.css`. They look
+   verbose but each rule fixes a real bilingual rendering issue.
+3. **`lib/seo.js` + `lib/jsonld.js` hreflang/alternate logic.**
+   Changes here ripple into Google's crawlers; test with the
+   backend-curl pipeline before deploying.
+4. **The sitemap = seed-only rule.** The prototype's localStorage edits
+   must never leak into a public crawler view.
+5. **Repository pattern boundaries.** Every UI component reads through
+   `services/*`, never the repos directly. Keeping this discipline is
+   what lets us swap to FastAPI later without UI churn.
+
+---
+
+## 13. File Index for Quick Navigation
+
+| Want to change… | Open this file |
+|---|---|
+| Colour palette / fonts | `app/globals.css` + `tailwind.config.js` |
+| Logo asset / variants | `public/images/tpr-logo.svg` + `components/site/Logo.js` |
+| Homepage section order | `lib/repositories/seedHomepageConfig.js` |
+| Public header / nav | `components/site/Header.js` + `lib/siteConfig.js` |
+| Footer | `components/site/Footer.js` |
+| Article detail layout | `components/site/ArticleView.js` |
+| Category intro copy | `lib/categoryIntros.js` |
+| Breaking strip card | `components/site/BreakingNewsStrip.js` |
+| Open Graph / hreflang | `lib/seo.js` |
+| JSON-LD payloads | `lib/jsonld.js` |
+| Sitemap | `app/sitemap.js` |
+| Robots | `app/robots.js` |
+| Admin gate | `components/admin/AdminGate.js` |
+| Admin article form | `components/admin/ArticleForm.js` |
+| Seed content (articles) | `lib/repositories/seedArticles.js` |
+| Seed content (breaking) | `lib/repositories/seedBreakingNews.js` |
+
+---
+
+## 14. Appendix — Glossary
+
+- **Seed article** — an article that ships with the codebase in
+  `seedArticles.js`. Visible to crawlers via SSR.
+- **Overlay article** — an article that exists only in the editor's
+  browser localStorage. Visible only inside that browser; never in
+  the sitemap or in server-rendered HTML.
+- **Sacred visibility rule** — a translation is only public when
+  `publishStatus === "published"`. See §5.1.
+- **Lockup** — the brand mark + wordmark composition.
+- **Eyebrow** — small uppercase label above a heading (a.k.a. "kicker").
+- **AEO** — Answer Engine Optimisation: writing pages so Google's AI
+  Overview, Perplexity, etc. can extract clean answers.
