@@ -552,24 +552,35 @@ Pure observations — not recommendations to act on now.
 
 ## 13. File Index for Quick Navigation
 
+> Source code lives under `/app/src/`. Tool configs (`next.config.js`,
+> `tailwind.config.js`, `package.json`, `jsconfig.json`,
+> `postcss.config.js`, `components.json`) stay at `/app/` root per
+> Next/Yarn/PostCSS conventions. The `@/` alias resolves to
+> `./src/*` so all imports continue to work as `@/components/...`,
+> `@/lib/...`, `@/hooks/...`.
+
 | Want to change… | Open this file |
 |---|---|
-| Colour palette / fonts | `app/globals.css` + `tailwind.config.js` |
-| Logo asset / variants | `public/images/tpr-logo.svg` + `components/site/Logo.js` |
-| Homepage section order | `lib/repositories/seedHomepageConfig.js` |
-| Public header / nav | `components/site/Header.js` + `lib/siteConfig.js` |
-| Footer | `components/site/Footer.js` |
-| Article detail layout | `components/site/ArticleView.js` |
-| Category intro copy | `lib/categoryIntros.js` |
-| Breaking strip card | `components/site/BreakingNewsStrip.js` |
-| Open Graph / hreflang | `lib/seo.js` |
-| JSON-LD payloads | `lib/jsonld.js` |
-| Sitemap | `app/sitemap.js` |
-| Robots | `app/robots.js` |
-| Admin gate | `components/admin/AdminGate.js` |
-| Admin article form | `components/admin/ArticleForm.js` |
-| Seed content (articles) | `lib/repositories/seedArticles.js` |
-| Seed content (breaking) | `lib/repositories/seedBreakingNews.js` |
+| Colour palette / fonts | `src/app/globals.css` + `tailwind.config.js` |
+| Logo asset / variants | `public/images/tpr-logo.svg` + `src/components/site/Logo.js` |
+| Homepage section order | `src/lib/repositories/seedHomepageConfig.js` |
+| Public header / nav | `src/components/site/Header.js` + `src/lib/siteConfig.js` |
+| Footer | `src/components/site/Footer.js` |
+| Article detail layout | `src/components/site/ArticleView.js` |
+| Article card | `src/components/site/ArticleCard.js` |
+| Sticky TOC | `src/components/site/ArticleToc.js` + `src/lib/articleBody.js` |
+| Relative time | `src/components/site/RelativeTime.js` |
+| Category intro copy | `src/lib/categoryIntros.js` |
+| Breaking strip card | `src/components/site/BreakingNewsStrip.js` |
+| Open Graph / hreflang | `src/lib/seo.js` |
+| JSON-LD payloads | `src/lib/jsonld.js` |
+| Sitemap | `src/app/sitemap.js` |
+| Robots | `src/app/robots.js` |
+| Admin gate | `src/components/admin/AdminGate.js` |
+| Admin article form | `src/components/admin/ArticleForm.js` |
+| Seed content (articles) | `src/lib/repositories/seedArticles.js` |
+| Seed content (breaking) | `src/lib/repositories/seedBreakingNews.js` |
+| `@/` alias mapping | `jsconfig.json` |
 
 ---
 
@@ -771,3 +782,66 @@ its own bordered region.
   relative time to absolute date for archive pages.
 - Add an `event:start` overlay timer for LIVE articles tied to a
   live event window (e.g. election results, sports finals).
+
+
+## 19. Project Layout (post `src/` migration)
+
+Source code is grouped under `/app/src/` and tooling/config stays at
+root, per modern Next.js convention. Emergent-managed files
+(`memory/`, `test_result.md`) remain at root because the platform's
+testing-agent protocol reads them from those fixed paths.
+
+```
+/app
+├── .next/                        # build output (auto)
+├── node_modules/                 # deps (auto)
+├── public/                       # static assets (Next convention — root)
+│   └── images/
+│       └── tpr-logo.svg
+├── src/
+│   ├── app/                      # Next.js App Router pages, layouts, route handlers
+│   ├── components/
+│   │   ├── site/                 # public UI
+│   │   ├── admin/                # admin UI
+│   │   └── ui/                   # shadcn primitives
+│   ├── hooks/                    # custom React hooks
+│   ├── lib/
+│   │   ├── repositories/         # seed*.js + mock*Repository.js
+│   │   ├── services/             # thin orchestrators over repos
+│   │   └── (seo.js, jsonld.js, categoryIntros.js, …)
+│   └── middleware.js
+├── tests/                        # backend test scripts (room for future)
+├── docs/                         # PRD, DESIGN, api-contract, …
+├── memory/                       # Emergent system: test_credentials.md
+├── test_result.md                # Emergent testing-agent protocol
+├── next.config.js                # tool config (root)
+├── package.json
+├── tailwind.config.js
+├── postcss.config.js
+├── components.json               # shadcn config
+└── jsconfig.json                 # @/ alias → ./src/*
+```
+
+### 19.1 Path alias
+
+`jsconfig.json` maps `@/*` → `./src/*` (plus explicit
+`@/components/*`, `@/lib/*`, `@/hooks/*`, `@/app/*` entries for
+clarity). All existing imports of the form `@/lib/seo`,
+`@/components/site/ArticleCard`, etc., resolve unchanged.
+
+### 19.2 What did NOT move
+
+- `public/` (Next convention requires root-level `public/`)
+- `next.config.js`, `tailwind.config.js`, `postcss.config.js`,
+  `package.json`, `components.json` (tools expect them at root)
+- `docs/` (root-level meta — not source code)
+- `memory/`, `test_result.md` (Emergent platform paths)
+
+### 19.3 Verification (lean mode — no sub-agent)
+
+All 11 critical routes returned correct HTTP status post-move (200 / 307 / 404 where expected).
+SSR sanity checks confirmed `<article>` body, `<h1>`, `NewsArticle` +
+`BreadcrumbList` + `NewsMediaOrganization` JSON-LD, hreflang ne/en/x-default,
+OG width/height, TPR logo asset, sticky TOC element, and the
+`data-live="true"` attribute on the breaking-article card (`/ne/national`).
+Lint clean. Browser screenshots confirm zero visual regression.

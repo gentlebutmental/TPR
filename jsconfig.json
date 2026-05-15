@@ -1,12 +1,13 @@
 {
-    "compilerOptions": {
-      "baseUrl": ".",
-      "paths": {
-        "@/*": ["./*"],
-        "@/components/*": ["./components/*"],
-        "@/lib/*": ["./lib/*"],
-        "@/app/*": ["./app/*"]
-      }
-    },
-    "exclude": ["node_modules", ".next"]
-  }
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*":            ["./src/*"],
+      "@/app/*":        ["./src/app/*"],
+      "@/components/*": ["./src/components/*"],
+      "@/lib/*":        ["./src/lib/*"],
+      "@/hooks/*":      ["./src/hooks/*"]
+    }
+  },
+  "exclude": ["node_modules", ".next"]
+}
