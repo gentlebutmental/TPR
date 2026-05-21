@@ -1,0 +1,38 @@
+{
+  "_id": "singleton",
+  "siteName": "The Political Review",
+  "titleByLang": {
+    "ne": "द पोलिटिकल रिभ्यू",
+    "en": "The Political Review"
+  },
+  "taglineByLang": {
+    "ne": "नेपाली राजनीति, गहिरो विश्लेषण",
+    "en": "Nepali Politics, Analyzed"
+  },
+  "contact": {
+    "email": "editor@politicalreview.np",
+    "phone": "+977 9801 234 567",
+    "whatsapp": "+977 9801 234 567",
+    "address": {
+      "ne": "ठमेल, काठमाडौं, नेपाल",
+      "en": "Thamel, Kathmandu, Nepal"
+    }
+  },
+  "social": {
+    "facebookUrl": "https://facebook.com/",
+    "twitterUrl": "https://x.com/",
+    "youtubeUrl": "https://youtube.com/",
+    "instagramUrl": "https://instagram.com/"
+  },
+  "seo": {
+    "defaultOgImage": "/images/hero.jpg",
+    "defaultSeoTitleByLang": {
+      "ne": "द पोलिटिकल रिभ्यू — नेपाली राजनीति, गहिरो विश्लेषण",
+      "en": "The Political Review — Nepali Politics, Analyzed"
+    },
+    "defaultSeoDescriptionByLang": {
+      "ne": "राष्ट्रिय, अन्तर्राष्ट्रिय र खेलकुदका विश्वसनीय समाचार र सम्पादकीय विश्लेषण — द पोलिटिकल रिभ्यूबाट।",
+      "en": "Independent, in-depth Nepali reporting and editorial analysis on national affairs, geopolitics, and sports — from The Political Review."
+    }
+  }
+}
